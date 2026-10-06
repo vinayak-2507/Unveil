@@ -1200,4 +1200,22 @@ body.modal-open { overflow: hidden; }
     gap: 8px;
     flex-direction: column;
   }
+}/* Vinayak - Home feed introduction */
+.feed-intro {
+    margin-bottom: 20px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: #f5f1e8;
+}
+
+.feed-intro h2 {
+    margin-bottom: 6px;
+    font-size: 20px;
+    color: #1a2642;
+}
+
+.feed-intro p {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
 }
