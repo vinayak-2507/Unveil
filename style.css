@@ -1219,3 +1219,87 @@ body.modal-open { overflow: hidden; }
     font-size: 14px;
     line-height: 1.5;
 }
+/* =================================
+   UNVEIL INTERACTIVE MAP
+================================= */
+
+.explore-map-section {
+    margin-top: 32px;
+    background: #fff;
+    border: 1px solid #e2d5c4;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(217,119,6,.06);
+}
+
+.explore-map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 16px;
+}
+
+.explore-map-header h3 {
+    margin: 5px 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.explore-map-header p {
+    margin: 0;
+    color: #8f8f8f;
+    font-size: 13px;
+}
+
+.map-live-badge {
+    background: #e9f8ef;
+    color: #16803c;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#unveil-map {
+    width: 100%;
+    height: 500px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.gem-popup h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.gem-popup p {
+    margin: 0 0 8px;
+    color: #666;
+}
+
+.gem-popup span {
+    display: inline-block;
+    background: #f1f1f1;
+    padding: 4px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+@media (max-width: 650px) {
+
+    .explore-map-section {
+        padding: 15px;
+    }
+
+    .explore-map-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #unveil-map {
+        height: 400px;
+    }
+
+}
