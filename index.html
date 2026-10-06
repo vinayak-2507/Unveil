@@ -790,8 +790,134 @@
         <div class="section-card"><h2>🏆 Leaderboards</h2><div class="leader-tabs"><span>Weekly</span><span>Monthly</span><span>Annual</span></div><p class="muted leader-note">↗ Top gem discoverers this week</p><div class="leader-list"><div class="leader-row leader-top"><div class="rank">♛</div><img src="https://images.unsplash.com/photo-1616098055249-3a594c1df11c?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Ananya Iyer"><div class="leader-person"><strong>Ananya Iyer</strong><span>Chennai, Tamil Nadu</span><em>Mandir Ka Mahatma</em></div><div class="leader-stat"><strong>52</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>3,247</strong><span>likes</span></div></div><div class="leader-row "><div class="rank">✦</div><img src="https://images.unsplash.com/photo-1596633816484-10da10b748e4?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Soutik Banerjee"><div class="leader-person"><strong>Soutik Banerjee</strong><span>Kolkata, West Bengal</span><em>Bangali Babu</em></div><div class="leader-stat"><strong>48</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>2,891</strong><span>likes</span></div></div><div class="leader-row "><div class="rank">✦</div><img src="https://images.unsplash.com/photo-1663082076137-486bc3ff6fd7?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Rashmi Panda"><div class="leader-person"><strong>Rashmi Panda</strong><span>Bhubaneswar, Odisha</span><em>Kalinga Ki Rani</em></div><div class="leader-stat"><strong>43</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>2,634</strong><span>likes</span></div></div><div class="leader-row "><div class="rank">#4</div><img src="https://images.unsplash.com/photo-1628157346685-9822ae367e06?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Rajesh Kumar"><div class="leader-person"><strong>Rajesh Kumar</strong><span>Varanasi, Uttar Pradesh</span><em>Virasat Guide</em></div><div class="leader-stat"><strong>39</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>2,156</strong><span>likes</span></div></div><div class="leader-row "><div class="rank">#5</div><img src="https://images.unsplash.com/photo-1704927768421-bc9549b5097d?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Kabita Sharma"><div class="leader-person"><strong>Kabita Sharma</strong><span>Darjeeling, West Bengal</span><em>Cha Ka Raaja</em></div><div class="leader-stat"><strong>35</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>1,843</strong><span>likes</span></div></div></div></div>
       </section>
 
-      <section class="tab-panel explore-panel"><div class="section-card explore-card"><div class="explore-icon">🌐</div><h2>Interactive Map Coming Soon</h2><p>Explore hidden gems on an interactive map, filter by categories, and plan your next adventure.</p></div></section>
-    </section>
+      <section class="tab-panel explore-panel">
+
+  <div class="explore-page">
+
+    <div class="explore-header">
+      <div>
+        <span class="explore-eyebrow">DISCOVER SOMETHING NEW</span>
+        <h2>Explore Hidden Gems</h2>
+        <p>Find unique places, local experiences, food spots and stories worth discovering.</p>
+      </div>
+
+      <div class="explore-search">
+        <span>🔎</span>
+        <input type="text" placeholder="Search gems...">
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="explore-filters">
+
+      <input type="radio" name="explore-filter" id="filter-all" checked>
+      <label for="filter-all">All</label>
+
+      <input type="radio" name="explore-filter" id="filter-heritage">
+      <label for="filter-heritage">🏛 Heritage</label>
+
+      <input type="radio" name="explore-filter" id="filter-food">
+      <label for="filter-food">🍜 Food</label>
+
+      <input type="radio" name="explore-filter" id="filter-nature">
+      <label for="filter-nature">🌿 Nature</label>
+
+    </div>
+
+    <!-- FEATURED DISCOVERIES -->
+    <div class="explore-section-heading">
+      <div>
+        <span class="section-label">CURATED FOR YOU</span>
+        <h3>Featured Discoveries</h3>
+      </div>
+      <span class="explore-count">6 discoveries</span>
+    </div>
+
+    <div class="explore-grid">
+
+      <article class="explore-discovery-card heritage-card">
+        <img src="https://images.unsplash.com/photo-1602643163983-ed0babc39797?w=800&h=500&fit=crop" alt="Historic architecture">
+        <div class="discovery-content">
+          <span class="discovery-category">🏛 Heritage</span>
+          <h4>Hidden Heritage Haveli</h4>
+          <p>A beautiful piece of history tucked away from the usual tourist routes.</p>
+          <div class="discovery-meta">
+            <span>📍 Rajasthan</span>
+            <span>♥ 284</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="explore-discovery-card food-card">
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=500&fit=crop" alt="Local restaurant">
+        <div class="discovery-content">
+          <span class="discovery-category">🍜 Food</span>
+          <h4>Local Food Corner</h4>
+          <p>A small local spot serving authentic flavours loved by the neighbourhood.</p>
+          <div class="discovery-meta">
+            <span>📍 Mumbai</span>
+            <span>♥ 412</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="explore-discovery-card nature-card">
+        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&h=500&fit=crop" alt="Mountain landscape">
+        <div class="discovery-content">
+          <span class="discovery-category">🌿 Nature</span>
+          <h4>Quiet Mountain Escape</h4>
+          <p>A peaceful landscape perfect for escaping the noise of everyday life.</p>
+          <div class="discovery-meta">
+            <span>📍 Himachal Pradesh</span>
+            <span>♥ 356</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="explore-discovery-card heritage-card">
+        <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=800&h=500&fit=crop" alt="Indian monument">
+        <div class="discovery-content">
+          <span class="discovery-category">🏛 Heritage</span>
+          <h4>Forgotten Monument</h4>
+          <p>An architectural treasure with centuries of stories waiting to be explored.</p>
+          <div class="discovery-meta">
+            <span>📍 Delhi</span>
+            <span>♥ 198</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="explore-discovery-card food-card">
+        <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&h=500&fit=crop" alt="Indian street food">
+        <div class="discovery-content">
+          <span class="discovery-category">🍜 Food</span>
+          <h4>Street Food Secret</h4>
+          <p>Discover a local favourite that has been serving delicious food for generations.</p>
+          <div class="discovery-meta">
+            <span>📍 Delhi</span>
+            <span>♥ 327</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="explore-discovery-card nature-card">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&h=500&fit=crop" alt="Mountain valley">
+        <div class="discovery-content">
+          <span class="discovery-category">🌿 Nature</span>
+          <h4>Hidden Valley Trail</h4>
+          <p>A scenic trail surrounded by mountains, fresh air and incredible views.</p>
+          <div class="discovery-meta">
+            <span>📍 Uttarakhand</span>
+            <span>♥ 241</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+  </div>
+
+</section>
   </div>
 
 </main>
