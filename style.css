@@ -951,3 +951,253 @@ body.modal-open { overflow: hidden; }
 .guides-panel .guide-grid {
     margin-top: 2px;
 }
+/* =========================================================
+   EXPLORE PAGE — SHIVAAS
+   ========================================================= */
+
+.explore-page {
+  padding: 28px;
+}
+
+.explore-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.explore-eyebrow {
+  display: inline-block;
+  color: #d9a441;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 7px;
+}
+
+.explore-header h2 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.explore-header p {
+  margin: 0;
+  color: #8f8f8f;
+  max-width: 600px;
+  line-height: 1.6;
+}
+
+.explore-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 240px;
+  padding: 11px 14px;
+  border: 1px solid #3a3a3a;
+  border-radius: 12px;
+  background: #202020;
+}
+
+.explore-search input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+}
+
+.explore-search input::placeholder {
+  color: #858585;
+}
+
+/* FILTER BUTTONS */
+
+.explore-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 32px;
+}
+
+.explore-filters input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.explore-filters label {
+  padding: 9px 17px;
+  border: 1px solid #3d3d3d;
+  border-radius: 999px;
+  background: #202020;
+  color: #bcbcbc;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.explore-filters label:hover {
+  border-color: #d9a441;
+  color: #fff;
+}
+
+#filter-all:checked + label,
+#filter-heritage:checked + label,
+#filter-food:checked + label,
+#filter-nature:checked + label {
+  background: #d9a441;
+  border-color: #d9a441;
+  color: #151515;
+}
+
+/* SECTION HEADING */
+
+.explore-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-label {
+  display: block;
+  color: #777;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  margin-bottom: 5px;
+}
+
+.explore-section-heading h3 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.explore-count {
+  color: #777;
+  font-size: 12px;
+}
+
+/* DISCOVERY GRID */
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.explore-discovery-card {
+  overflow: hidden;
+  border: 1px solid #353535;
+  border-radius: 15px;
+  background: #202020;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.explore-discovery-card:hover {
+  transform: translateY(-4px);
+  border-color: #d9a441;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .25);
+}
+
+.explore-discovery-card > img {
+  display: block;
+  width: 100%;
+  height: 185px;
+  object-fit: cover;
+}
+
+.discovery-content {
+  padding: 16px;
+}
+
+.discovery-category {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #d9a441;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.discovery-content h4 {
+  margin: 0 0 7px;
+  font-size: 17px;
+}
+
+.discovery-content p {
+  margin: 0 0 15px;
+  color: #929292;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.discovery-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #777;
+  font-size: 11px;
+}
+
+/* CSS-ONLY FILTERING */
+
+#filter-heritage:checked ~ .explore-section-heading + .explore-grid .food-card,
+#filter-heritage:checked ~ .explore-section-heading + .explore-grid .nature-card {
+  display: none;
+}
+
+#filter-food:checked ~ .explore-section-heading + .explore-grid .heritage-card,
+#filter-food:checked ~ .explore-section-heading + .explore-grid .nature-card {
+  display: none;
+}
+
+#filter-nature:checked ~ .explore-section-heading + .explore-grid .heritage-card,
+#filter-nature:checked ~ .explore-section-heading + .explore-grid .food-card {
+  display: none;
+}
+
+/* RESPONSIVE EXPLORE PAGE */
+
+@media (max-width: 900px) {
+  .explore-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .explore-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .explore-search {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 560px) {
+  .explore-page {
+    padding: 18px;
+  }
+
+  .explore-header h2 {
+    font-size: 25px;
+  }
+
+  .explore-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .explore-discovery-card > img {
+    height: 200px;
+  }
+
+  .explore-section-heading {
+    align-items: flex-start;
+    gap: 8px;
+    flex-direction: column;
+  }
+}
