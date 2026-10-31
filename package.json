@@ -1,0 +1,30 @@
+{
+  "name": "unveil",
+  "version": "1.0.0",
+  "description": "Unveil is a mobile travel app designed to help users discover authentic local hidden gems and non-touristy spots. It connects solo travelers into small groups for exploration while providing a digital platform for local vendors and guides to showcase unique experiences directly to visitors.",
+  "main": "register.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vinayak-2507/Unveil.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/vinayak-2507/Unveil/issues"
+  },
+  "homepage": "https://github.com/vinayak-2507/Unveil#readme",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^13.0.3",
+    "express": "^5.3.0"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true,
+    "better-sqlite3@13.0.3": true
+  }
+}
