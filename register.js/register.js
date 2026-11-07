@@ -1,9 +1,10 @@
 
+
 const registrationForm = document.getElementById("registrationForm");
 
 registrationForm.addEventListener("submit", async function (event) {
-   console.log("Registration form submitted");
- event.preventDefault();
+    console.log("Registration form submitted");
+    event.preventDefault();
 
     const fullName = document.getElementById("fullName").value.trim();
     const email = document.getElementById("email").value.trim();
@@ -50,10 +51,16 @@ registrationForm.addEventListener("submit", async function (event) {
             return;
         }
 
-        alert(result.message);
+        // Show successful registration message
+        alert("Account created successfully! Redirecting to homepage...");
 
-        // Clear the form after successful registration
+        // Clear the registration form
         registrationForm.reset();
+
+        // Redirect to homepage after 2 seconds
+        setTimeout(() => {
+            window.location.href = "index.html";
+        }, 2000);
 
     } catch (error) {
         console.error("Connection error:", error);
