@@ -6,7 +6,7 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json());
-
+app.use(express.static(__dirname));
 // Test route
 app.get("/", (req, res) => {
     res.send("Unveil backend is running!");
@@ -58,7 +58,55 @@ app.post("/register", async (req, res) => {
         });
     }
 });
+// Login route
+app.post("/login", async (req, res) => {
+    try {
+        const { email, password } = req.body;
 
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Please enter email and password."
+            });
+        }
+
+        const user = db
+            .prepare("SELECT * FROM users WHERE email = ?")
+            .get(email.trim().toLowerCase());
+
+        if (!user) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        const passwordMatch = await bcrypt.compare(
+            password,
+            user.password_hash
+        );
+
+        if (!passwordMatch) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        return res.status(200).json({
+            message: "Login successful!",
+            user: {
+                id: user.id,
+                fullName: user.full_name,
+                email: user.email
+            }
+        });
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        return res.status(500).json({
+            message: "Something went wrong. Please try again."
+        });
+    }
+});
 app.listen(PORT, () => {
     console.log(`Unveil server running at http://localhost:${PORT}`);
 });
