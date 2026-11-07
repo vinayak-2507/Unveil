@@ -60,10 +60,20 @@
     </aside>
 
     <section class="content">
-      <div class="page-heading"><h1>Discover Hidden Gems</h1><div class="heading-actions"><button type="button" class="primary js-open-modal" data-modal="gem-modal">+ Create Gem</button><button type="button" class="secondary js-open-modal" data-modal="crew-modal">+ Create Crew</button></div></div>
+      <div class="page-heading"><h1>Discover Hidden Gems</h1><div class="heading-actions"><button type="button" class="primary js-open-modal" data-modal="gem-modal">+ Create Gem</button><button type="button" class="secondary js-open-modal" data-modal="crew-modal">+ Create Crew</button><a href="register.html" class="secondary register-btn">
+        + Register
+    </a></div></div>
       <nav class="tabs" aria-label="Main navigation">
-        <label for="tab-feed">🔭 <span>Discover</span></label><label for="tab-guides">➜ <span>Guides</span></label><label for="tab-profile">○ <span>Profile</span></label><label for="tab-leaderboard">🏆 <span>Leaderboard</span></label><label for="tab-explore">🌐 <span>Explore</span></label>
-      </nav>
+    <label for="tab-feed">🔭 <span>Discover</span></label>
+    <label for="tab-guides">➜ <span>Guides</span></label>
+    <label for="tab-profile">○ <span>Profile</span></label>
+    <label for="tab-leaderboard">🏆 <span>Leaderboard</span></label>
+    <label for="tab-explore">🌐 <span>Explore</span></label>
+    
+</nav>
+<div id="welcomeToast" class="welcome-toast" style="display:none;">
+    Welcome, <span id="welcomeName"></span>!
+</div>
 
       <section class="tab-panel feed-panel">
         <div class="feed-intro">
@@ -801,7 +811,12 @@
 
       <section class="tab-panel profile-panel">
         <div class="section-card full-profile"><div class="profile-large"><img class="profile-large-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=200&h=200&fit=crop&crop=face" alt="Priya Sharma"><div><h2>Priya Sharma</h2><div class="muted">⌖ Mumbai, Maharashtra &nbsp; • &nbsp; ◷ Joined March 2023</div><p>Heritage enthusiast and street food explorer uncovering Mumbai's hidden treasures. From secret temples to authentic local eateries - I know where the real magic happens!</p>
-        <h3 class="subheading">Activity Overview</h3><div class="large-stats"><span><strong>28</strong> Gems</span><span><strong>2,156</strong> Likes</span><span><strong>487</strong> Followers</span><span><strong>203</strong> Following</span><span><strong>6</strong> Guides</span></div></div><div class="profile-large-actions"><button class="secondary">Edit Profile</button><button class="secondary">↗ Share</button></div></div><div class="gold-divider"></div><h3 class="subheading">Recent Gems</h3><div class="mini-gems"><div class="mini-gem"><img src="https://images.unsplash.com/photo-1710845426692-b3f8ddac5ad4?w=600&h=400&fit=crop" alt="Cafe"><h4>Hidden Heritage Café in Bandra</h4><span>♥ 127 · 23 comments</span></div><div class="mini-gem"><img src="https://images.unsplash.com/photo-1676297513179-c56c31b3c67e?w=600&h=400&fit=crop" alt="Marine Drive"><h4>Secret Sunrise Spot at Marine Drive</h4><span>♥ 89 · 15 comments</span></div></div></div>
+        <h3 class="subheading">Activity Overview</h3><div class="large-stats"><span><strong>28</strong> Gems</span><span><strong>2,156</strong> Likes</span><span><strong>487</strong> Followers</span><span><strong>203</strong> Following</span><span><strong>6</strong> Guides</span></div></div><div class="profile-large-actions">
+    <button type="button" class="secondary">Edit Profile</button>
+    <button type="button" class="secondary">↗ Share</button>
+    <button type="button" class="secondary" id="logoutBtn">↪ Logout</button>
+</div>
+</div><div class="gold-divider"></div><h3 class="subheading">Recent Gems</h3><div class="mini-gems"><div class="mini-gem"><img src="https://images.unsplash.com/photo-1710845426692-b3f8ddac5ad4?w=600&h=400&fit=crop" alt="Cafe"><h4>Hidden Heritage Café in Bandra</h4><span>♥ 127 · 23 comments</span></div><div class="mini-gem"><img src="https://images.unsplash.com/photo-1676297513179-c56c31b3c67e?w=600&h=400&fit=crop" alt="Marine Drive"><h4>Secret Sunrise Spot at Marine Drive</h4><span>♥ 89 · 15 comments</span></div></div></div>
       </section>
 
       <section class="tab-panel leaderboard-panel">
@@ -1494,6 +1509,54 @@ if (exploreTab) {
     });
 
 }
+</script>
+<div id="welcomeToast" style="display: none;">
+    Welcome, <span id="welcomeName"></span>!
+</div>
+
+<script>
+    const loggedInUser = JSON.parse(
+        localStorage.getItem("loggedInUser") || "null"
+    );
+
+    if (loggedInUser) {
+        const toast = document.getElementById("welcomeToast");
+
+        document.getElementById("welcomeName").textContent =
+            loggedInUser.fullName;
+
+        toast.style.display = "block";
+
+        setTimeout(() => {
+            toast.style.display = "none";
+        }, 1000);
+    }
+</script>
+<script>
+    const user = JSON.parse(
+        localStorage.getItem("loggedInUser") || "null"
+    );
+
+    const toast = document.getElementById("welcomeToast");
+    const welcomeName = document.getElementById("welcomeName");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (user && sessionStorage.getItem("showWelcome") === "true") {
+        welcomeName.textContent = user.fullName;
+        toast.style.display = "block";
+
+        sessionStorage.removeItem("showWelcome");
+
+        setTimeout(() => {
+            toast.style.display = "none";
+        }, 1000);
+    }
+
+    logoutBtn.addEventListener("click", function () {
+        localStorage.removeItem("loggedInUser");
+        sessionStorage.removeItem("showWelcome");
+        window.location.href = "login.html";
+    });
 </script>
 </body>
 </html>
