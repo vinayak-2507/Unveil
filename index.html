@@ -76,9 +76,9 @@
     </div>
     <p class="registration-eyebrow">DISCOVER HIDDEN GEMS</p>
     <h1 class="registration-title" id="registration-title">Create your account</h1>
-    <p class="registration-subtitle">Start discovering places worth remembering.</p>
+    <p class="registration-subtitle" id="registration-subtitle">Start discovering places worth remembering.</p>
 
-    <form class="registration-form" id="registration-form">
+    <form class="registration-form" id="registration-form" novalidate>
       <div class="registration-field">
         <label for="registration-name">Full name</label>
         <input id="registration-name" name="name" type="text" placeholder="Enter your full name" autocomplete="name" required>
@@ -103,7 +103,9 @@
       <button class="registration-submit" type="submit">Create Account</button>
     </form>
 
-    <p class="registration-login">Already have an account? <button type="button" class="registration-login__link">Log in</button></p>
+    <p class="registration-message" id="registration-message" role="alert" aria-live="polite" hidden style="margin-top: 12px; color: #b91c1c; font-size: 13px; text-align: center;"></p>
+    <p class="registration-login"><span id="registration-switch-prompt">Already have an account?</span> <button type="button" class="registration-login__link" id="registration-mode-toggle">Log in</button></p>
+    <p class="registration-subtitle">Prototype only: account data is stored in this browser; this is not production authentication.</p>
   </div>
 </section>
 <script>
@@ -115,8 +117,72 @@
     const progressFill = loadingScreen.querySelector(".loading-screen__progress-fill");
     const registrationScreen = document.getElementById("registration-screen");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fadeDuration = reducedMotion ? 180 : 800;
-    const stageDuration = 1100;
+    const fadeDuration = reducedMotion ? 180 : 850;
+    const stageDuration = 1000;
+    const finalStagePause = 400;
+    let animationStarted = false;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const removalObserver = new MutationObserver(() => {
+      if (!loadingScreen.isConnected) controller.abort();
+    });
+
+    removalObserver.observe(document.documentElement, { childList: true, subtree: true });
+
+    const delay = (duration) => new Promise((resolve) => {
+      if (signal.aborted || !loadingScreen.isConnected) {
+        resolve(false);
+        return;
+      }
+
+      const timeoutId = window.setTimeout(() => {
+        signal.removeEventListener("abort", cancel);
+        resolve(true);
+      }, duration);
+      const cancel = () => {
+        window.clearTimeout(timeoutId);
+        signal.removeEventListener("abort", cancel);
+        resolve(false);
+      };
+
+      signal.addEventListener("abort", cancel, { once: true });
+    });
+
+    const getValidSession = () => {
+      try {
+        const session = JSON.parse(localStorage.getItem("unveil_session") || "null");
+        const emailIsValid = typeof session?.email === "string"
+          && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(session.email);
+        const isValid = typeof session?.id === "string"
+          && session.id.length > 0
+          && typeof session.name === "string"
+          && session.name.trim().length > 0
+          && emailIsValid;
+        if (isValid) {
+          const users = JSON.parse(localStorage.getItem("unveil_users") || "[]");
+          const matchingUser = Array.isArray(users) && users.find((user) =>
+            user.id === session.id
+            && user.name === session.name
+            && user.email === session.email
+            && typeof user.passwordSalt === "string"
+            && user.passwordSalt.length > 0
+            && typeof user.passwordHash === "string"
+            && user.passwordHash.length > 0
+          );
+          if (matchingUser) return session;
+        }
+
+        if (session !== null) localStorage.removeItem("unveil_session");
+      } catch {
+        try {
+          localStorage.removeItem("unveil_session");
+        } catch {
+          return null;
+        }
+      }
+
+      return null;
+    };
 
     const showStage = (activeIndex) => {
       stages.forEach((stage, index) => {
@@ -133,33 +199,49 @@
       });
 
       if (progressFill) {
-        progressFill.style.width = `${Math.min(21 + (activeIndex * 26), 100)}%`;
+        progressFill.style.width = `${((activeIndex + 1) / stages.length) * 100}%`;
       }
     };
 
+    const runAnimation = async () => {
+      if (animationStarted) return;
+      animationStarted = true;
 
-    let activeStage = 0;
-    const advanceLoading = () => {
-      if (activeStage < stages.length - 1) {
-        activeStage += 1;
-        showStage(activeStage);
-        window.setTimeout(advanceLoading, stageDuration);
-        return;
+      if (progressFill) progressFill.style.width = "0%";
+      stages.forEach((stage) => {
+        stage.classList.remove("is-active", "is-complete");
+      });
+
+      if (!await delay(80)) return;
+
+      for (let index = 0; index < stages.length; index += 1) {
+        if (!loadingScreen.isConnected || signal.aborted) return;
+        showStage(index);
+        if (!await delay(stageDuration)) return;
       }
 
-      if (registrationScreen) {
+      if (!await delay(finalStagePause)) return;
+
+      const session = getValidSession();
+      if (!session && registrationScreen) {
         registrationScreen.setAttribute("aria-hidden", "false");
         registrationScreen.classList.add("is-visible");
       }
       loadingScreen.classList.add("is-exiting");
-      window.setTimeout(() => loadingScreen.remove(), fadeDuration);
+      if (await delay(fadeDuration) && loadingScreen.isConnected) {
+        loadingScreen.remove();
+      }
+      if (session && !signal.aborted) {
+        window.location.replace("discover.html");
+      }
     };
 
-    if (stages.length > 0) {
-      window.setTimeout(advanceLoading, stageDuration);
-    } else {
-      advanceLoading();
+    if (stages.length === 0) {
+      removalObserver.disconnect();
+      return;
     }
+
+    void runAnimation().finally(() => removalObserver.disconnect());
   })();
 </script>
 <script src="assets/js/registration.js" defer></script>

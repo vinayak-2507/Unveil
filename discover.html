@@ -675,7 +675,9 @@
     </div>
     <a href="#" class="share" aria-label="Share">↗</a>
   </footer>
-</article></div></section>
+</article></div>
+        <p id="feed-empty-state" role="status" aria-live="polite" hidden style="margin: 16px 0; padding: 18px; text-align: center; color: #64748b;">No gems match your search. Try another title, location, category, description, or author.</p>
+      </section>
     </section>
   </div>
 </main>
@@ -689,23 +691,25 @@
       <p>Tell the community about a special place that others might not know about. Share the details that make it unique.</p>
     </div>
 
-    <form class="modal-form">
+    <form class="modal-form" id="gem-form" novalidate>
       <label>
         <span>Title <b>*</b></span>
-        <input type="text" placeholder="What makes this place special?" required>
+        <input id="gem-title" name="title" type="text" placeholder="What makes this place special?" required minlength="3" maxlength="80" aria-invalid="false" aria-describedby="gem-title-error">
+        <span class="gem-field-error" id="gem-title-error" role="alert" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </label>
 
       <label>
         <span>Location <b>*</b></span>
         <div class="input-with-icon">
           <span>⌖</span>
-          <input type="text" placeholder="Enter address or area name" required>
+          <input id="gem-location" name="location" type="text" placeholder="Enter address or area name" required minlength="2" maxlength="120" aria-invalid="false" aria-describedby="gem-location-error">
         </div>
+        <span class="gem-field-error" id="gem-location-error" role="alert" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </label>
 
       <label>
         <span>Category <b>*</b></span>
-        <select required>
+        <select id="gem-category" name="category" required aria-invalid="false" aria-describedby="gem-category-error">
           <option value="">Select a category</option>
           <option>Heritage & Culture</option>
           <option>Historical Architecture</option>
@@ -714,27 +718,39 @@
           <option>Spiritual Heritage</option>
           <option>Hidden Cafés</option>
         </select>
+        <span class="gem-field-error" id="gem-category-error" role="alert" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </label>
 
       <label>
         <span>Description <b>*</b></span>
-        <textarea rows="4" placeholder="Describe this hidden gem. What makes it unique? What should visitors expect?" required></textarea>
+        <textarea id="gem-description" name="description" rows="4" placeholder="Describe this hidden gem. What makes it unique? What should visitors expect?" required minlength="20" maxlength="1000" aria-invalid="false" aria-describedby="gem-description-error"></textarea>
+        <span class="gem-field-error" id="gem-description-error" role="alert" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </label>
 
       <div class="photo-upload">
-        <span class="form-label">Photos</span>
-        <label class="upload-box">
+        <span class="form-label">Photo</span>
+        <label class="upload-box" id="gem-image-picker" tabindex="0" aria-describedby="gem-image-error">
           <span class="camera-icon">▣</span>
           <strong>Add photos to help others discover this gem</strong>
-          <span class="upload-button">Upload Photos</span>
-          <input type="file" accept="image/*" multiple>
+          <span class="upload-button">Upload Image</span>
+          <input id="gem-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-invalid="false" aria-describedby="gem-image-error">
         </label>
+        <div id="gem-image-preview-container" hidden>
+          <img id="gem-image-preview" alt="Selected hidden gem preview" style="display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 12px;">
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+            <button type="button" class="secondary" id="gem-image-replace">Replace Image</button>
+            <button type="button" class="secondary" id="gem-image-remove">Remove Image</button>
+          </div>
+        </div>
+        <span class="gem-field-error" id="gem-image-error" role="alert" aria-live="polite" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </div>
 
       <div class="modal-actions">
         <button type="button" class="secondary modal-cancel">Cancel</button>
         <button type="submit" class="primary">Share Gem</button>
       </div>
+      <p class="form-success" id="gem-form-success" role="status" aria-live="polite" style="display: none;">Your hidden gem has been shared successfully.</p>
+      <p id="gem-form-error" role="alert" aria-live="assertive" style="display: none; margin: 0; color: #b91c1c; font-size: 13px;"></p>
     </form>
   </section>
 </div>
@@ -768,11 +784,12 @@
       </div>
     </div>
 
-    <form class="comment-form">
-      <input type="text" placeholder="Write a comment..." aria-label="Write a comment" required>
+    <form class="comment-form" id="comment-form" novalidate>
+      <input id="comment-input" type="text" placeholder="Write a comment..." aria-label="Write a comment" aria-describedby="comment-error" aria-invalid="false" required>
       <button type="submit" class="primary">Post</button>
     </form>
 
+    <p id="comment-error" role="alert" aria-live="polite" style="display: none; margin-top: 6px; color: #b91c1c; font-size: 12px;"></p>
     <p class="comment-success" aria-live="polite"></p>
   </section>
 </div>
