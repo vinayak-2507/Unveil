@@ -486,6 +486,11 @@
     display: block;
 }
 
+.gem-submit-status.error {
+    background: #fef2f2;
+    color: #b42318;
+}
+
 
 /* Comment modal */
 
@@ -1200,4 +1205,361 @@ body.modal-open { overflow: hidden; }
     gap: 8px;
     flex-direction: column;
   }
+}
+.explore-discovery-card.is-filtered-out {
+    display: none !important;
+}
+
+/* Explore map and contrast fixes for the light page surface. */
+.explore-page {
+  min-width: 0;
+  color: #1a2642;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.explore-page .explore-header h2 {
+  color: #1a2642;
+  font-weight: 650;
+}
+
+.explore-page .explore-header p {
+  color: #526078;
+}
+
+.explore-page .explore-eyebrow {
+  color: #9a6500;
+}
+
+.explore-page .section-label {
+  color: #64748b;
+}
+
+.explore-page .explore-section-heading h3,
+.explore-page .explore-map-heading h3 {
+  color: #1a2642;
+  font-weight: 650;
+}
+
+.explore-page .explore-count,
+.explore-page .explore-map-heading span,
+.explore-page .explore-api-status {
+  color: #526078;
+}
+
+.explore-map-section {
+  margin: 0 0 22px;
+}
+
+.explore-map-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.explore-map-heading h3 {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+  line-height: 1.35;
+}
+
+.explore-map-heading span {
+  font-size: 0.875rem;
+}
+
+#explore-map {
+  z-index: 0;
+  width: 100%;
+  height: clamp(280px, 38vw, 430px);
+  border: 1px solid #d8dce3;
+  border-radius: 12px;
+  background: #e8edf2;
+  overflow: hidden;
+}
+
+.map-unavailable {
+  padding: 24px;
+  color: #526078;
+  font-size: 0.95rem;
+}
+
+.explore-api-status:empty {
+  display: none;
+}
+
+.explore-api-status {
+  margin: 8px 2px 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.explore-marker-popup {
+  display: grid;
+  gap: 5px;
+  max-width: 240px;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1a2642;
+}
+
+.explore-marker-popup strong {
+  font-size: 15px;
+}
+
+.explore-marker-popup p {
+  margin: 2px 0 5px;
+  color: #526078;
+}
+
+.explore-marker-popup button {
+  justify-self: start;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: #d9a441;
+  color: #171717;
+  font-weight: 600;
+}
+
+.explore-discovery-card {
+  cursor: pointer;
+}
+
+.explore-discovery-card:focus-visible,
+.gem-card-actions button:focus-visible {
+  outline: 3px solid #d9a441;
+  outline-offset: 3px;
+}
+
+.discovery-image-placeholder {
+  display: grid;
+  min-height: 185px;
+  place-items: center;
+  background: linear-gradient(135deg, #343434, #202020);
+  color: #e8bd5b;
+  font-size: 2rem;
+}
+
+@media (max-width: 560px) {
+  #explore-map {
+    height: 270px;
+    border-radius: 9px;
+  }
+
+  .explore-map-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .explore-map-section {
+    margin-bottom: 18px;
+  }
+}
+
+/* Explore typography: keep the existing dark and gold palette readable. */
+.explore-page {
+  color: #1a2642;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.explore-page .explore-header h2 {
+  color: #1a2642;
+  font-size: clamp(1.65rem, 2.5vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.explore-page .explore-header p {
+  color: #526078;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.explore-page .explore-eyebrow {
+  color: #9a6500;
+}
+
+.explore-page .discovery-category {
+  color: #e8bd5b;
+}
+
+.explore-page .section-label {
+  color: #64748b;
+}
+
+.explore-page .explore-search,
+.explore-page .explore-filters label {
+  font-family: inherit;
+}
+
+.explore-page .explore-search input {
+  font-size: 0.95rem;
+}
+
+.explore-page .explore-search input::placeholder {
+  color: #b5b5b5;
+  opacity: 1;
+}
+
+.explore-page .explore-filters label {
+  color: #dedede;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.explore-page .explore-section-heading h3 {
+  color: #1a2642;
+  font-size: clamp(1.2rem, 1.8vw, 1.4rem);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.explore-page .explore-count {
+  color: #526078;
+  font-size: 0.875rem;
+}
+
+.explore-page .discovery-category {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.explore-page .discovery-content h4 {
+  color: #fff;
+  font-size: clamp(1.05rem, 1.1vw + 0.8rem, 1.25rem);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.explore-page .discovery-content p {
+  color: #c4c4c4;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.explore-page .discovery-meta {
+  color: #bdbdbd;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .explore-page .discovery-content h4 {
+    font-size: 1.15rem;
+  }
+
+  .explore-page .discovery-content p {
+    font-size: 0.9rem;
+  }
+}
+
+/* GEM DETAILS POPUP */
+
+.gem-details-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.gem-details-modal.active {
+    display: flex;
+}
+
+.gem-details-box {
+    position: relative;
+    width: 100%;
+    max-width: 550px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: #202020;
+    color: white;
+}
+
+.gem-modal-image {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    display: block;
+}
+
+.gem-modal-content {
+    padding: 24px;
+}
+
+.gem-modal-category {
+    color: #d9a441;
+    font-weight: bold;
+}
+
+.gem-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 25px;
+    cursor: pointer;
+    background: white;
+    color: black;
+}
+
+.gem-modal-location {
+    color: #d9a441;
+}
+
+.gem-modal-description {
+    color: #aaa;
+    line-height: 1.7;
+}
+
+/* LIKE AND SAVE BUTTONS */
+
+.gem-card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.gem-card-actions button {
+    padding: 8px 13px;
+    border: 1px solid #555;
+    border-radius: 20px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.gem-card-actions button:hover,
+.gem-card-actions button.active {
+    background: #d9a441;
+    border-color: #d9a441;
+    color: #171717;
+}
+
+/* NO RESULTS */
+
+.explore-no-results {
+    text-align: center;
+    padding: 25px;
+    color: inherit;
+}
+
+/* HIDDEN CARDS */
+
+.explore-discovery-card.is-filtered-out {
+    display: none !important;
 }

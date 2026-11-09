@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unveil — Discover Hidden Gems</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body>
 
@@ -802,10 +803,16 @@
       </div>
 
       <div class="explore-search">
-        <span>🔎</span>
-        <input type="text" placeholder="Search gems...">
+    <span>🔎</span>
+    <input
+        type="text"
+        id="explore-search-input"
+        placeholder="Search gems..."
+        aria-label="Search hidden gems by name or location"
+    >
+</div>
       </div>
-    </div>
+
 
     <!-- FILTERS -->
     <div class="explore-filters">
@@ -833,9 +840,18 @@
       <span class="explore-count">6 discoveries</span>
     </div>
 
+    <section class="explore-map-section" aria-labelledby="explore-map-title">
+      <div class="explore-map-heading">
+        <h3 id="explore-map-title">Explore gems on the map</h3>
+        <span id="explore-map-note">Select a marker to see the details.</span>
+      </div>
+      <div id="explore-map" role="region" aria-label="Map of hidden gems across India"></div>
+      <p class="explore-api-status" id="explore-api-status" role="status" aria-live="polite"></p>
+    </section>
+
     <div class="explore-grid">
 
-      <article class="explore-discovery-card heritage-card">
+      <article class="explore-discovery-card heritage-card" data-lat="27.0238" data-lng="74.2179">
         <img src="https://images.unsplash.com/photo-1602643163983-ed0babc39797?w=800&h=500&fit=crop" alt="Historic architecture">
         <div class="discovery-content">
           <span class="discovery-category">🏛 Heritage</span>
@@ -848,7 +864,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card food-card">
+      <article class="explore-discovery-card food-card" data-lat="19.0760" data-lng="72.8777">
         <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=500&fit=crop" alt="Local restaurant">
         <div class="discovery-content">
           <span class="discovery-category">🍜 Food</span>
@@ -861,7 +877,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card nature-card">
+      <article class="explore-discovery-card nature-card" data-lat="31.1048" data-lng="77.1734">
         <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&h=500&fit=crop" alt="Mountain landscape">
         <div class="discovery-content">
           <span class="discovery-category">🌿 Nature</span>
@@ -874,7 +890,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card heritage-card">
+      <article class="explore-discovery-card heritage-card" data-lat="28.6139" data-lng="77.2090">
         <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=800&h=500&fit=crop" alt="Indian monument">
         <div class="discovery-content">
           <span class="discovery-category">🏛 Heritage</span>
@@ -887,7 +903,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card food-card">
+      <article class="explore-discovery-card food-card" data-lat="28.6145" data-lng="77.2150">
         <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&h=500&fit=crop" alt="Indian street food">
         <div class="discovery-content">
           <span class="discovery-category">🍜 Food</span>
@@ -900,7 +916,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card nature-card">
+      <article class="explore-discovery-card nature-card" data-lat="30.3165" data-lng="78.0322">
         <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&h=500&fit=crop" alt="Mountain valley">
         <div class="discovery-content">
           <span class="discovery-category">🌿 Nature</span>
@@ -936,23 +952,23 @@
       <p>Tell the community about a special place that others might not know about. Share the details that make it unique.</p>
     </div>
 
-    <form class="modal-form demo-form">
+    <form class="modal-form demo-form gem-submit-form" id="gem-submit-form">
       <label>
         <span>Title <b>*</b></span>
-        <input type="text" placeholder="What makes this place special?" required>
+        <input type="text" name="title" placeholder="What makes this place special?" required maxlength="120">
       </label>
 
       <label>
         <span>Location <b>*</b></span>
         <div class="input-with-icon">
           <span>⌖</span>
-          <input type="text" placeholder="Enter address or area name" required>
+          <input type="text" name="location" placeholder="Enter address or area name" required maxlength="180">
         </div>
       </label>
 
       <label>
         <span>Category <b>*</b></span>
-        <select required>
+        <select name="category" required>
           <option value="">Select a category</option>
           <option>Heritage & Culture</option>
           <option>Historical Architecture</option>
@@ -965,7 +981,7 @@
 
       <label>
         <span>Description <b>*</b></span>
-        <textarea rows="4" placeholder="Describe this hidden gem. What makes it unique? What should visitors expect?" required></textarea>
+        <textarea name="description" rows="4" placeholder="Describe this hidden gem. What makes it unique? What should visitors expect?" required maxlength="1200"></textarea>
       </label>
 
       <div class="photo-upload">
@@ -983,7 +999,7 @@
         <button type="submit" class="primary">Share Gem</button>
       </div>
 
-      <p class="form-success" aria-live="polite">✓ Your gem is ready to be shared. Backend submission can be connected later.</p>
+      <p class="form-success gem-submit-status" aria-live="polite">Your gem was saved and added to Explore.</p>
     </form>
   </section>
 </div>
@@ -1155,7 +1171,7 @@
   });
 
   /* Front-end demo forms: show a success state without a backend. */
-  document.querySelectorAll(".demo-form").forEach(function (form) {
+      document.querySelectorAll(".demo-form:not(.gem-submit-form)").forEach(function (form) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       const success = form.querySelector(".form-success");
@@ -1324,6 +1340,8 @@
   });
 })();
 </script>
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="explore.js"></script>
+<script src="explore-live.js"></script>
 </body>
 </html>
