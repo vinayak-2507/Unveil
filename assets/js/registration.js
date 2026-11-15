@@ -19,12 +19,9 @@
     || !confirmPassword || !passwordToggle || !submitButton
   ) return;
 
-  const USERS_KEY = "unveil_users";
   const SESSION_KEY = "unveil_session";
   const HASH_ITERATIONS = 210000;
   const nameField = nameInput.closest(".registration-field");
-  const emailField = emailInput.closest(".registration-field");
-  const passwordField = password.closest(".registration-field");
   const confirmField = confirmPassword.closest(".registration-field");
   let mode = "register";
   let isSubmitting = false;
@@ -35,7 +32,7 @@
   };
 
   const readUsers = () => {
-    const storedUsers = localStorage.getItem(USERS_KEY);
+    const storedUsers = localStorage.getItem("unveil_users");
     if (!storedUsers) return [];
 
     const users = JSON.parse(storedUsers);
@@ -48,11 +45,6 @@
     bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
     return btoa(binary);
   };
-
-  const createUserId = () => Array.from(
-    window.crypto.getRandomValues(new Uint8Array(16)),
-    (byte) => byte.toString(16).padStart(2, "0")
-  ).join("");
 
   const derivePasswordHash = async (value, salt) => {
     if (!window.crypto?.subtle || !window.crypto?.getRandomValues) {
@@ -76,7 +68,7 @@
 
   const createSession = (user) => {
     const session = { id: user.id, name: user.name, email: user.email };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
     window.location.replace("discover.html");
   };
 
@@ -153,59 +145,32 @@
     showMessage("");
 
     try {
-      const users = readUsers();
       const email = emailInput.value.trim().toLowerCase();
-      const existingUser = users.find((user) => user.email === email);
-
+      let result;
       if (mode === "register") {
-        if (existingUser) {
-          showMessage("An account with this email already exists. Log in instead.");
-          emailInput.focus();
-          return;
+        result = await window.Unveil.api("/api/register", { name: nameInput.value.trim(), email, password: password.value });
+      } else {
+        try {
+          result = await window.Unveil.api("/api/login", { email, password: password.value });
+        } catch (error) {
+          // Move a verified browser-only prototype account to the shared server on its first login.
+          if (error.status !== 401) throw error;
+          let existingUser;
+          try { existingUser = readUsers().find(user => user.email === email); } catch { throw error; }
+          if (!existingUser?.passwordSalt || !existingUser?.passwordHash) throw error;
+          const salt = Uint8Array.from(atob(existingUser.passwordSalt), c => c.charCodeAt(0));
+          const actual = bytesToBase64(await derivePasswordHash(password.value, salt));
+          if (actual !== existingUser.passwordHash) throw error;
+          result = await window.Unveil.api("/api/register", { name: existingUser.name, email, password: password.value });
         }
-
-        const salt = window.crypto.getRandomValues(new Uint8Array(16));
-        const passwordHash = await derivePasswordHash(password.value, salt);
-        const user = {
-          id: createUserId(),
-          name: nameInput.value.trim(),
-          email,
-          passwordSalt: bytesToBase64(salt),
-          passwordHash: bytesToBase64(passwordHash)
-        };
-        users.push(user);
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-        createSession(user);
-        return;
       }
-
-      if (!existingUser?.passwordSalt || !existingUser?.passwordHash) {
-        showMessage("Invalid email or password.");
-        password.focus();
-        return;
-      }
-
-      const salt = Uint8Array.from(atob(existingUser.passwordSalt), (character) => character.charCodeAt(0));
-      const expectedHash = Uint8Array.from(atob(existingUser.passwordHash), (character) => character.charCodeAt(0));
-      const actualHash = await derivePasswordHash(password.value, salt);
-      const hashesMatch = actualHash.length === expectedHash.length
-        && actualHash.every((byte, index) => byte === expectedHash[index]);
-
-      if (!hashesMatch) {
-        showMessage("Invalid email or password.");
-        password.focus();
-        return;
-      }
-
-      createSession(existingUser);
+      createSession(result.user);
     } catch (error) {
-      console.error("Unable to complete the local Unveil authentication flow.", error);
-      showMessage(error instanceof Error
-        ? `${error.message} This frontend-only prototype stores account data in this browser and is not production authentication.`
-        : "Unable to access local account storage. This frontend-only prototype is not production authentication.");
+      showMessage(error.message || "Unable to complete registration. Please try again.");
     } finally {
       isSubmitting = false;
       submitButton.disabled = false;
     }
   });
+  if (location.pathname.endsWith("/login.html")) setMode("login");
 })();

@@ -37,3 +37,7 @@ This work is based on evaluation-base commit d157dcbe998430d9727c79f9db19494852f
 Only index.html, discover.html, assets/js/app.js, the new server, package metadata, data files, tests, and this document change. Explore, Guides, Profile, Leaderboard, CSS, and registration logic retain their baseline versions.
 
 Registration remains the existing browser-only prototype and is outside this phase. Teammates' APIs and server files have not been merged. External sample images still need internet access. The JSON writer is designed for one local server process for the college demonstration; backend authentication and deployment remain group integration work.
+
+## Group integration update
+
+The later group-integration branch connects registration/login to the shared server and adds Explore, Guides, Profile, Leaderboard and Crew behavior. Refer to README.md and INTEGRATION-REVIEW.md for current behavior; the earlier browser-only registration scope notes above describe the Vinayak-only checkpoint.

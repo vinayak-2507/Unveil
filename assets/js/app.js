@@ -165,8 +165,9 @@
   function ensureStableGemIds() {
     if (!discoverFeed) return;
     const staticCards = discoverFeed.querySelectorAll(".gem-card:not([data-created-gem='true'])");
-    staticCards.forEach((card) => {
+    staticCards.forEach((card, index) => {
       if (!card.dataset.gemId) card.dataset.gemId = stableStaticGemId(card);
+      card.id = `sample-${index + 1}`;
     });
     legacyCommentGemId = staticCards[0]?.dataset.gemId || null;
   }
@@ -403,6 +404,7 @@
     card.className = "gem-card";
     card.dataset.createdGem = "true";
     card.dataset.gemId = gem.id;
+    card.id = `gem-${gem.id}`;
 
     const header = document.createElement("header");
     header.className = "gem-head";
@@ -418,7 +420,7 @@
     authorNameRow.className = "author-name-row";
     const authorLink = document.createElement("a");
     authorLink.href = "profile.html";
-    authorLink.textContent = "You";
+    authorLink.textContent = gem.author || "You";
     const badge = document.createElement("span");
     badge.className = "mini-badge";
     badge.textContent = gem.category;
@@ -498,6 +500,7 @@
     return card;
   }
 
+  let revealedLinkedGem = false;
   function renderSavedGems() {
     if (!discoverFeed) return;
 
@@ -511,6 +514,12 @@
     discoverFeed.prepend(fragment);
     initializeFeedInteractions();
     applyDiscoverSearch();
+    if (location.hash && !revealedLinkedGem) {
+      let id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = ''; }
+      const linked = document.getElementById(id);
+      if (linked && discoverFeed.contains(linked)) { linked.scrollIntoView({ block: 'center' }); revealedLinkedGem = true; }
+    }
   }
 
   discoverFeed?.addEventListener("click", (event) => {
@@ -912,10 +921,13 @@
           category: fields.category.input.value,
           description: fields.description.input.value.trim(),
           image: imageData,
+          latitude: gemForm.elements.namedItem("latitude")?.value || null,
+          longitude: gemForm.elements.namedItem("longitude")?.value || null,
           createdAt: new Date().toISOString()
         };
         const saved = await api("/api/gems", gem);
         serverGems.push(saved.gem);
+        window.dispatchEvent(new CustomEvent("unveil:gem-saved", { detail: saved.gem }));
         renderSavedGems();
         gemForm.reset();
 

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unveil — Explore Hidden Gems</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assets/css/explore-integration.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
 <body class="page-explore">
@@ -61,7 +62,7 @@
 
       <div class="explore-search">
         <span>🔎</span>
-        <input type="text" placeholder="Search gems...">
+        <input id="explore-search-input" type="search" aria-label="Search Explore gems" placeholder="Search gems...">
       </div>
     </div>
 
@@ -91,9 +92,10 @@
       <span class="explore-count">6 discoveries</span>
     </div>
 
+    <p id="explore-api-status" role="status"></p>
     <div class="explore-grid">
 
-      <article class="explore-discovery-card heritage-card">
+      <article data-lat="27.0238" data-lng="74.2179" class="explore-discovery-card heritage-card">
         <img src="https://images.unsplash.com/photo-1602643163983-ed0babc39797?w=800&h=500&fit=crop" alt="Historic architecture">
         <div class="discovery-content">
           <span class="discovery-category">🏛 Heritage</span>
@@ -106,7 +108,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card food-card">
+      <article data-lat="19.076" data-lng="72.8777" class="explore-discovery-card food-card">
         <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=500&fit=crop" alt="Local restaurant">
         <div class="discovery-content">
           <span class="discovery-category">🍜 Food</span>
@@ -119,7 +121,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card nature-card">
+      <article data-lat="32.2432" data-lng="77.1892" class="explore-discovery-card nature-card">
         <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800&h=500&fit=crop" alt="Mountain landscape">
         <div class="discovery-content">
           <span class="discovery-category">🌿 Nature</span>
@@ -132,7 +134,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card heritage-card">
+      <article data-lat="28.6139" data-lng="77.209" class="explore-discovery-card heritage-card">
         <img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=800&h=500&fit=crop" alt="Indian monument">
         <div class="discovery-content">
           <span class="discovery-category">🏛 Heritage</span>
@@ -145,7 +147,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card food-card">
+      <article data-lat="28.6508" data-lng="77.23" class="explore-discovery-card food-card">
         <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&h=500&fit=crop" alt="Indian street food">
         <div class="discovery-content">
           <span class="discovery-category">🍜 Food</span>
@@ -158,7 +160,7 @@
         </div>
       </article>
 
-      <article class="explore-discovery-card nature-card">
+      <article data-lat="30.0668" data-lng="79.0193" class="explore-discovery-card nature-card">
         <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&h=500&fit=crop" alt="Mountain valley">
         <div class="discovery-content">
           <span class="discovery-category">🌿 Nature</span>
@@ -192,7 +194,8 @@
 
         </div>
 
-        <div id="unveil-map"></div>
+        <p id="explore-map-note" role="status">Featured locations are shown on the map. Add coordinates to place a new gem.</p>
+        <div id="explore-map"></div>
 
   </div>
 
@@ -210,23 +213,25 @@
       <p>Tell the community about a special place that others might not know about. Share the details that make it unique.</p>
     </div>
 
-    <form class="modal-form">
+    <form class="modal-form" id="gem-form" novalidate>
       <label>
         <span>Title <b>*</b></span>
-        <input type="text" placeholder="What makes this place special?" required>
+        <input id="gem-title" name="title" type="text" placeholder="What makes this place special?" required minlength="3" maxlength="80" aria-invalid="false" aria-describedby="gem-title-error">
+        <span class="gem-field-error" id="gem-title-error" role="alert" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </label>
 
       <label>
         <span>Location <b>*</b></span>
         <div class="input-with-icon">
           <span>⌖</span>
-          <input type="text" placeholder="Enter address or area name" required>
+          <input id="gem-location" name="location" type="text" placeholder="Enter address or area name" required minlength="2" maxlength="120" aria-invalid="false" aria-describedby="gem-location-error">
         </div>
+        <span class="gem-field-error" id="gem-location-error" role="alert" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </label>
 
       <label>
         <span>Category <b>*</b></span>
-        <select required>
+        <select id="gem-category" name="category" required aria-invalid="false" aria-describedby="gem-category-error">
           <option value="">Select a category</option>
           <option>Heritage & Culture</option>
           <option>Historical Architecture</option>
@@ -235,33 +240,49 @@
           <option>Spiritual Heritage</option>
           <option>Hidden Cafés</option>
         </select>
+        <span class="gem-field-error" id="gem-category-error" role="alert" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </label>
 
       <label>
         <span>Description <b>*</b></span>
-        <textarea rows="4" placeholder="Describe this hidden gem. What makes it unique? What should visitors expect?" required></textarea>
+        <textarea id="gem-description" name="description" rows="4" placeholder="Describe this hidden gem. What makes it unique? What should visitors expect?" required minlength="20" maxlength="1000" aria-invalid="false" aria-describedby="gem-description-error"></textarea>
+        <span class="gem-field-error" id="gem-description-error" role="alert" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </label>
 
+      <div class="coordinate-fields"><label>Latitude (optional)<input name="latitude" type="number" min="-90" max="90" step="any"></label><label>Longitude (optional)<input name="longitude" type="number" min="-180" max="180" step="any"></label></div>
       <div class="photo-upload">
-        <span class="form-label">Photos</span>
-        <label class="upload-box">
+        <span class="form-label">Photo</span>
+        <label class="upload-box" id="gem-image-picker" tabindex="0" aria-describedby="gem-image-error">
           <span class="camera-icon">▣</span>
           <strong>Add photos to help others discover this gem</strong>
-          <span class="upload-button">Upload Photos</span>
-          <input type="file" accept="image/*" multiple>
+          <span class="upload-button">Upload Image</span>
+          <input id="gem-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-invalid="false" aria-describedby="gem-image-error">
         </label>
+        <div id="gem-image-preview-container" hidden>
+          <img id="gem-image-preview" alt="Selected hidden gem preview" style="display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 12px;">
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+            <button type="button" class="secondary" id="gem-image-replace">Replace Image</button>
+            <button type="button" class="secondary" id="gem-image-remove">Remove Image</button>
+          </div>
+        </div>
+        <span class="gem-field-error" id="gem-image-error" role="alert" aria-live="polite" style="display: none; color: #b91c1c; font-size: 12px;"></span>
       </div>
 
       <div class="modal-actions">
         <button type="button" class="secondary modal-cancel">Cancel</button>
         <button type="submit" class="primary">Share Gem</button>
       </div>
+      <p class="form-success" id="gem-form-success" role="status" aria-live="polite" style="display: none;">Your hidden gem has been shared successfully.</p>
+      <p id="gem-form-error" role="alert" aria-live="assertive" style="display: none; margin: 0; color: #b91c1c; font-size: 13px;"></p>
     </form>
   </section>
 </div>
 
+
+<script src="assets/js/site.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="assets/js/explore.js" defer></script>
+<script src="assets/js/explore-live.js" defer></script>
 </body>
 </html>

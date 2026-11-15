@@ -105,7 +105,7 @@
 
     <p class="registration-message" id="registration-message" role="alert" aria-live="polite" hidden style="margin-top: 12px; color: #b91c1c; font-size: 13px; text-align: center;"></p>
     <p class="registration-login"><span id="registration-switch-prompt">Already have an account?</span> <button type="button" class="registration-login__link" id="registration-mode-toggle">Log in</button></p>
-    <p class="registration-subtitle">Prototype only: account data is stored in this browser; this is not production authentication.</p>
+    <p class="registration-subtitle">Your account is saved on this Unveil server. Use the same server to log in again.</p>
   </div>
 </section>
 <script>
@@ -148,40 +148,11 @@
       signal.addEventListener("abort", cancel, { once: true });
     });
 
-    const getValidSession = () => {
+    const getValidSession = async () => {
       try {
-        const session = JSON.parse(localStorage.getItem("unveil_session") || "null");
-        const emailIsValid = typeof session?.email === "string"
-          && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(session.email);
-        const isValid = typeof session?.id === "string"
-          && session.id.length > 0
-          && typeof session.name === "string"
-          && session.name.trim().length > 0
-          && emailIsValid;
-        if (isValid) {
-          const users = JSON.parse(localStorage.getItem("unveil_users") || "[]");
-          const matchingUser = Array.isArray(users) && users.find((user) =>
-            user.id === session.id
-            && user.name === session.name
-            && user.email === session.email
-            && typeof user.passwordSalt === "string"
-            && user.passwordSalt.length > 0
-            && typeof user.passwordHash === "string"
-            && user.passwordHash.length > 0
-          );
-          if (matchingUser) return session;
-        }
-
-        if (session !== null) localStorage.removeItem("unveil_session");
-      } catch {
-        try {
-          localStorage.removeItem("unveil_session");
-        } catch {
-          return null;
-        }
-      }
-
-      return null;
+        const response = await fetch("/api/session", { signal: AbortSignal.timeout(5000) });
+        return response.ok ? (await response.json()).user : null;
+      } catch { return null; }
     };
 
     const showStage = (activeIndex) => {
@@ -224,7 +195,7 @@
 
       if (!await delay(finalStagePause)) return;
 
-      const session = getValidSession();
+      const session = await getValidSession();
       if (!session && registrationScreen) {
         registrationScreen.setAttribute("aria-hidden", "false");
         registrationScreen.classList.add("is-visible");
@@ -247,6 +218,7 @@
     void runAnimation().finally(() => removalObserver.disconnect());
   })();
 </script>
+<script src="assets/js/site.js" defer></script>
 <script src="assets/js/registration.js" defer></script>
 </body>
 </html>
