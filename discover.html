@@ -45,6 +45,7 @@
 
     <section class="content">
       <div class="page-heading"><h1><span>Discover</span><em> Hidden Gems</em></h1><div class="heading-actions"><button type="button" class="primary js-open-modal" data-modal="gem-modal">+ Create Gem</button></div></div>
+      <p id="discover-save-status" role="status" hidden></p>
       <nav class="tabs" aria-label="Main navigation"><a href="discover.html" aria-current="page">🔭 <span>Discover</span></a><a href="explore.html">🌐 <span>Explore</span></a><a href="guides.html">➜ <span>Guides</span></a><a href="profile.html">○ <span>Profile</span></a><a href="leaderboard.html">🏆 <span>Leaderboard</span></a></nav>
 
 <section class="tab-panel feed-panel">
@@ -785,7 +786,7 @@
     </div>
 
     <form class="comment-form" id="comment-form" novalidate>
-      <input id="comment-input" type="text" placeholder="Write a comment..." aria-label="Write a comment" aria-describedby="comment-error" aria-invalid="false" required>
+      <input id="comment-input" maxlength="1000" type="text" placeholder="Write a comment..." aria-label="Write a comment" aria-describedby="comment-error" aria-invalid="false" required>
       <button type="submit" class="primary">Post</button>
     </form>
 

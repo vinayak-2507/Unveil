@@ -64,7 +64,7 @@
     </div>
   </div>
 
-  <div class="loading-screen__progress" aria-hidden="true">
+  <div class="loading-screen__progress" role="progressbar" aria-label="Loading Unveil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <span class="loading-screen__progress-fill"></span>
   </div>
 </section>
@@ -118,8 +118,8 @@
     const registrationScreen = document.getElementById("registration-screen");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fadeDuration = reducedMotion ? 180 : 850;
-    const stageDuration = 1000;
-    const finalStagePause = 400;
+    const stageDuration = reducedMotion ? 100 : 1000;
+    const finalStagePause = reducedMotion ? 0 : 400;
     let animationStarted = false;
     const controller = new AbortController();
     const { signal } = controller;
@@ -199,7 +199,9 @@
       });
 
       if (progressFill) {
-        progressFill.style.width = `${((activeIndex + 1) / stages.length) * 100}%`;
+        const percentage = ((activeIndex + 1) / stages.length) * 100;
+        progressFill.style.width = `${percentage}%`;
+        progressFill.parentElement.setAttribute("aria-valuenow", String(percentage));
       }
     };
 
@@ -226,6 +228,7 @@
       if (!session && registrationScreen) {
         registrationScreen.setAttribute("aria-hidden", "false");
         registrationScreen.classList.add("is-visible");
+        registrationScreen.querySelector("input")?.focus();
       }
       loadingScreen.classList.add("is-exiting");
       if (await delay(fadeDuration) && loadingScreen.isConnected) {

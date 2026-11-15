@@ -329,6 +329,44 @@
     );
   }
 
+  let serverGems = [];
+  async function api(url, payload) {
+    let response;
+    try {
+      response = await fetch(url, {
+        method: payload === undefined ? "GET" : "POST",
+        headers: { "Content-Type": "application/json" },
+        ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
+        signal: AbortSignal.timeout(15000)
+      });
+    } catch {
+      throw new Error("Could not reach Unveil. Open the website through its local server and try again. Your form has been kept.");
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Your submission could not be saved. Please try again.");
+    return result;
+  }
+  async function loadServerData() {
+    if (!discoverFeed) return;
+    try {
+      const [gems, comments] = await Promise.all([api("/api/gems"), api("/api/comments")]);
+      const saved = new Map(serverGems.map(gem => [gem.id, gem]));
+      gems.gems.filter(isValidStoredGem).forEach(gem => saved.set(gem.id, gem));
+      serverGems = [...saved.values()];
+      for (const comment of comments.comments) {
+        const list = interactionStores.comments.value[comment.gemId] || [];
+        if (!list.some(item => item.id === comment.id)) list.push(comment);
+        interactionStores.comments.value[comment.gemId] = list;
+      }
+      renderSavedGems();
+      if (activeCommentGemId) renderComments(activeCommentGemId);
+    } catch (error) {
+      const status = document.getElementById("discover-save-status");
+      status.textContent = "Saved submissions could not be loaded. Check that the Unveil server is running and reload the page.";
+      status.hidden = false;
+    }
+  }
+
   function readGemsForRendering() {
     let storedValue;
     try {
@@ -466,7 +504,10 @@
     discoverFeed.querySelectorAll(":scope > article[data-created-gem='true']")
       .forEach((card) => card.remove());
     const fragment = document.createDocumentFragment();
-    readGemsForRendering().forEach((gem) => fragment.append(createSavedGemCard(gem)));
+    const combined = new Map(readGemsForRendering().map(gem => [gem.id, gem]));
+    serverGems.forEach(gem => combined.set(gem.id, gem));
+    [...combined.values()].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+      .forEach(gem => fragment.append(createSavedGemCard(gem)));
     discoverFeed.prepend(fragment);
     initializeFeedInteractions();
     applyDiscoverSearch();
@@ -560,12 +601,13 @@
       }
     });
 
-    commentForm.addEventListener("submit", (event) => {
+    commentForm.addEventListener("submit", async (event) => {
+      if (commentForm.dataset.submitting) { event.preventDefault(); return; }
       event.preventDefault();
       const text = commentInput.value.trim();
-      if (!text) {
+      if (!text || text.length > 1000) {
         commentInput.setAttribute("aria-invalid", "true");
-        commentError.textContent = "Enter a comment before posting.";
+        commentError.textContent = "Enter a comment between 1 and 1000 characters.";
         commentError.style.display = "block";
         commentInput.focus();
         return;
@@ -576,32 +618,36 @@
         return;
       }
 
-      const comments = getGemComments(activeCommentGemId).slice();
-      const newComment = {
-        id: window.crypto?.randomUUID
-          ? window.crypto.randomUUID()
-          : `comment-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
-        author: "You",
-        text,
-        createdAt: new Date().toISOString()
-      };
-      comments.push(newComment);
-      interactionStores.comments.value[activeCommentGemId] = comments;
-      const persisted = persistInteractionStore("comments", "unveil_gem_comments");
-
-      commentInput.value = "";
-      commentInput.setAttribute("aria-invalid", "false");
-      commentError.textContent = "";
-      commentError.style.display = "none";
-      if (commentSuccess) {
-        commentSuccess.textContent = persisted
-          ? `Comment added to ${activeCommentTitle}.`
-          : "Comment added for now, but browser storage is unavailable so it may not remain after refresh.";
+      const gemId = activeCommentGemId;
+      const title = activeCommentTitle;
+      const submit = commentForm.querySelector('button[type="submit"]');
+      commentForm.dataset.submitting = "true";
+      submit.disabled = true;
+      try {
+        const { comment } = await api("/api/comments", { gemId, text });
+        const comments = getGemComments(gemId).slice();
+        comments.push(comment);
+        interactionStores.comments.value[gemId] = comments;
+        persistInteractionStore("comments", "unveil_gem_comments");
+        if (activeCommentGemId !== gemId) return;
+        commentInput.value = "";
+        commentInput.setAttribute("aria-invalid", "false");
+        commentError.textContent = "";
+        commentError.style.display = "none";
+        if (commentSuccess) {
+          commentSuccess.textContent = `Comment added to ${title}.`;
+        }
+        renderComments(activeCommentGemId);
+        const selectedCard = Array.from(discoverFeed?.querySelectorAll(".gem-card") || [])
+          .find((card) => getInteractionGemId(card) === activeCommentGemId);
+        if (selectedCard) updateCommentCount(selectedCard);
+      } catch (error) {
+        commentError.textContent = error.message;
+        commentError.style.display = "block";
+      } finally {
+        delete commentForm.dataset.submitting;
+        submit.disabled = false;
       }
-      renderComments(activeCommentGemId);
-      const selectedCard = Array.from(discoverFeed?.querySelectorAll(".gem-card") || [])
-        .find((card) => getInteractionGemId(card) === activeCommentGemId);
-      if (selectedCard) updateCommentCount(selectedCard);
     });
   }
 
@@ -672,64 +718,6 @@
         });
         reader.readAsDataURL(file);
       });
-    }
-
-    function loadStoredGems() {
-      let storedValue;
-      try {
-        storedValue = window.localStorage.getItem("unveil_gems");
-      } catch {
-        throw new Error("Browser storage is unavailable. Your gem has not been saved; keep this form open and try again.");
-      }
-
-      if (storedValue === null) return [];
-
-      let gems;
-      try {
-        gems = JSON.parse(storedValue);
-      } catch {
-        throw new Error("Saved gems could not be read because the stored data is damaged. To avoid data loss, do not submit until the existing data is repaired or backed up.");
-      }
-
-      if (!Array.isArray(gems) || gems.some((gem) =>
-        !gem || typeof gem !== "object" || Array.isArray(gem) || typeof gem.id !== "string"
-      )) {
-        throw new Error("Saved gems have an invalid format. To avoid data loss, do not submit until the existing data is repaired or backed up.");
-      }
-
-      return gems;
-    }
-
-    function createGemId(existingGems) {
-      const existingIds = new Set(existingGems.map((gem) => gem.id));
-      let id;
-      do {
-        try {
-          id = window.crypto?.randomUUID
-            ? window.crypto.randomUUID()
-            : `gem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-        } catch {
-          id = `gem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-        }
-      } while (existingIds.has(id));
-      return id;
-    }
-
-    function saveGem(gem) {
-      const gems = loadStoredGems();
-      if (gems.some((storedGem) => storedGem.id === gem.id)) {
-        gem.id = createGemId(gems);
-      }
-      gems.push(gem);
-
-      try {
-        window.localStorage.setItem("unveil_gems", JSON.stringify(gems));
-      } catch (error) {
-        if (error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED") {
-          throw new Error("Browser storage is full. Your gem has not been saved; remove stored data or use a smaller image, then try again.");
-        }
-        throw new Error("Your gem could not be saved to browser storage. The form and selected image have been kept; please try again.");
-      }
     }
 
     function setImageError(message) {
@@ -916,10 +904,9 @@
       isSubmitting = true;
       submitButton.disabled = true;
       try {
-        const existingGems = loadStoredGems();
+
         const imageData = selectedImage ? await readImageAsDataUrl(selectedImage) : null;
         const gem = {
-          id: createGemId(existingGems),
           title: fields.title.input.value.trim(),
           location: fields.location.input.value.trim(),
           category: fields.category.input.value,
@@ -927,7 +914,8 @@
           image: imageData,
           createdAt: new Date().toISOString()
         };
-        saveGem(gem);
+        const saved = await api("/api/gems", gem);
+        serverGems.push(saved.gem);
         renderSavedGems();
         gemForm.reset();
 
@@ -956,6 +944,7 @@
   }
 
   renderSavedGems();
+  void loadServerData();
 
   discoverSearch?.addEventListener("input", applyDiscoverSearch);
 })();
