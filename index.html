@@ -988,6 +988,10 @@
 
         </div>
 
+        <p id="map-setup-notice" class="map-setup-notice" hidden>
+            Map tiles need a local web preview. Run <code>npm run preview</code> in the project folder and open <a href="http://localhost:8000/">http://localhost:8000/</a>.
+        </p>
+
         <div class="map-location-tools">
             <button id="locate-user" class="secondary" type="button" aria-pressed="false">📍 Show my live location</button>
             <p id="location-status" aria-live="polite">Use your location to see which gem is closest.</p>
@@ -1480,7 +1484,14 @@ const unveilTiles = L.tileLayer(
 
     }
 
-).addTo(unveilMap);
+);
+const mapSetupNotice = document.getElementById('map-setup-notice');
+const canLoadMapTiles = window.location.protocol !== 'file:';
+if (canLoadMapTiles) {
+    unveilTiles.addTo(unveilMap);
+} else if (mapSetupNotice) {
+    mapSetupNotice.hidden = false;
+}
 // Fix map size when Explore page becomes visible
 setTimeout(() => {
     unveilMap.invalidateSize();
@@ -1572,7 +1583,7 @@ if (exploreTab) {
 
                 unveilMap.invalidateSize(true);
 
-                unveilTiles.redraw();
+                if (unveilMap.hasLayer(unveilTiles)) unveilTiles.redraw();
 
                 unveilMap.fitBounds(unveilGroup.getBounds(), {
                     padding: [40, 40]
