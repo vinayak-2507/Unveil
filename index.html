@@ -836,7 +836,7 @@
 
       <div class="explore-search">
         <span>🔎</span>
-        <input type="text" placeholder="Search gems...">
+        <input id="explore-search" type="search" aria-label="Search hidden gems" placeholder="Search gems...">
       </div>
     </div>
 
@@ -863,7 +863,7 @@
         <span class="section-label">CURATED FOR YOU</span>
         <h3>Featured Discoveries</h3>
       </div>
-      <span class="explore-count">6 discoveries</span>
+      <span class="explore-count" aria-live="polite">6 discoveries</span>
     </div>
 
     <div class="explore-grid">
@@ -1438,7 +1438,8 @@
    UNVEIL INTERACTIVE MAP
 ================================= */
 
-const unveilMap = L.map('unveil-map').setView([22.5, 78.9], 5);
+window.unveilMap = L.map('unveil-map').setView([22.5, 78.9], 5);
+const unveilMap = window.unveilMap;
 
 const unveilTiles = L.tileLayer(
 
@@ -1460,7 +1461,8 @@ setTimeout(() => {
     unveilMap.invalidateSize();
 }, 300);
 
-const unveilMarkers = [];
+window.unveilMarkers = [];
+const unveilMarkers = window.unveilMarkers;
 const unveilGems = [
     {
         name: "Hidden Heritage Haveli",
@@ -1747,6 +1749,7 @@ if (exploreTab) {
   loadProfile();
 })();
 </script>
+<script src="explore.js" defer></script>
 
 </body>
 </html>
