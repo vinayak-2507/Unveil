@@ -1,0 +1,12 @@
+[
+  {
+    "name": "jaja",
+    "destination": "manali",
+    "description": "tour",
+    "startDate": "2027-11-05",
+    "endDate": "2027-11-11",
+    "memberLimit": 7,
+    "members": 1,
+    "joined": true
+  }
+]

@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create a Crew | Unveil</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        
+body {
+    font-family: Arial, sans-serif;
+    background: #f8fafc;
+    color: #334155;
+    margin: 0;
+    padding: 40px 20px;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+    background: #fff;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+h1 {
+    color: #1e293b;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+h2 {
+    color: #1e293b;
+    margin-top: 35px;
+}
+
+p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+label {
+    display: block;
+    margin-top: 16px;
+    font-weight: 600;
+    color: #334155;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    background: #315c4b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+button:hover {
+    background: #264a3c;
+}
+
+.crew-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 20px;
+    margin-top: 18px;
+    border-radius: 12px;
+}
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Create Your Crew</h1>
+    <p>Find people who want to explore the same places as you.</p>
+
+    <form id="crewForm">
+        <label>Crew Name</label>
+        <input type="text" id="crewName" required>
+
+        <label>Destination</label>
+        <input type="text" id="destination" required>
+
+        <label>Description</label>
+        <textarea id="description" required></textarea>
+
+        <label>Start Date</label>
+        <input type="date" id="startDate" required>
+
+        <label>End Date</label>
+        <input type="date" id="endDate" required>
+
+        <label>Maximum Members</label>
+        <input type="number" id="memberLimit" min="2" max="50" required>
+
+        <button type="submit">Create Crew</button>
+    </form>
+
+    <h2>Available Crews</h2>
+    <div id="crewList"></div>
+</div>
+
+
+<script>
+    let crews = [];
+
+    const crewForm = document.getElementById("crewForm");
+    const crewList = document.getElementById("crewList");
+
+    async function loadCrews() {
+        try {
+            const response = await fetch("/api/crews");
+
+            if (!response.ok) {
+                throw new Error("Could not load crews");
+            }
+
+            crews = await response.json();
+            displayCrews();
+        } catch (error) {
+            console.error(error);
+            crewList.textContent = "Unable to load crews. Please try again.";
+        }
+    }
+
+    function displayCrews() {
+        crewList.innerHTML = "";
+
+        crews.forEach((crew, index) => {
+            const card = document.createElement("div");
+            card.className = "crew-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = crew.name;
+
+            const details = document.createElement("p");
+            details.textContent = "Destination: " + crew.destination +
+                " | Dates: " + crew.startDate + " to " + crew.endDate;
+
+            const description = document.createElement("p");
+            description.textContent = crew.description;
+
+            const members = document.createElement("p");
+            members.textContent = "Members: " + crew.members + "/" + crew.memberLimit;
+
+            const joinButton = document.createElement("button");
+            joinButton.textContent = crew.joined ? "Leave Crew" : "Join Crew";
+
+            joinButton.addEventListener("click", function() {
+                if (crew.joined) {
+                    crew.members--;
+                    crew.joined = false;
+                } else if (crew.members < crew.memberLimit) {
+                    crew.members++;
+                    crew.joined = true;
+                } else {
+                    alert("This crew is full!");
+                    return;
+                }
+
+                displayCrews();
+            });
+
+            card.append(heading, details, description, members, joinButton);
+            crewList.appendChild(card);
+        });
+    }
+
+    crewForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+        const memberLimit = Number(document.getElementById("memberLimit").value);
+
+        if (new Date(endDate) < new Date(startDate)) {
+            alert("End date cannot be before start date.");
+            return;
+        }
+
+        const newCrew = {
+            name: document.getElementById("crewName").value,
+            destination: document.getElementById("destination").value,
+            description: document.getElementById("description").value,
+            startDate,
+            endDate,
+            memberLimit,
+            members: 1,
+            joined: true
+        };
+
+        try {
+            const response = await fetch("/api/crews", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(newCrew)
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not save crew");
+            }
+
+            crewForm.reset();
+            await loadCrews();
+            alert("Crew saved successfully!");
+        } catch (error) {
+            console.error(error);
+            alert("Unable to save crew. Please check that the server is running.");
+        }
+    });
+
+    loadCrews();
+</script>
+
+
+</body>
+</html>
