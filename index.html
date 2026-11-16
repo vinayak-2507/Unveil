@@ -38,9 +38,9 @@
     <aside class="sidebar">
       <section class="profile-card ethnic-card">
         <div class="profile-head pattern">
-          <img class="profile-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=160&h=160&fit=crop&crop=face" alt="Priya Sharma">
-          <h2>Priya Sharma</h2>
-          <div class="muted">⌖ Mumbai, Maharashtra</div>
+         <img id="sidebarProfileAvatar" class="profile-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=160&h=160&fit=crop&crop=face" alt="Priya Sharma">
+          <h2 id="sidebarProfileName">Priya Sharma</h2>
+          
           <div class="muted small">◷ Joined March 2023</div>
           <p>Heritage enthusiast and street food explorer uncovering Mumbai's hidden treasures. From secret temples to authentic local eateries - I know where the real magic happens!</p>
         </div>
@@ -1287,6 +1287,7 @@
 
       const success = document.querySelector(".comment-success");
       success.textContent = "Comment added for this front-end session.";
+      
     });
   }
 })();
@@ -1605,71 +1606,95 @@ if (exploreTab) {
         sessionStorage.removeItem("showWelcome");
         window.location.href = "login.html";
     });
+    
+</script>
 
+<script>
 (function () {
-  const editButton = document.getElementById("editProfileBtn");
-  const profileForm = document.getElementById("editProfileForm");
+  const STORAGE_KEY = "unveilUserProfile";
 
-  const nameElement = document.getElementById("profileName");
-  const locationElement = document.getElementById("profileLocation");
-  const bioElement = document.getElementById("profileBio");
-  const mainAvatar = document.getElementById("profileMainAvatar");
+  const form = document.getElementById("editProfileForm");
+  const editButton = document.getElementById("editProfileBtn");
 
   const nameInput = document.getElementById("editName");
   const locationInput = document.getElementById("editLocation");
   const bioInput = document.getElementById("editBio");
-
   const imageInput = document.getElementById("profileImageInput");
-  const imagePreview = document.getElementById("profileImagePreview");
-  const successMessage = document.getElementById("profileSuccess");
 
-  if (!editButton || !profileForm) return;
+  const preview = document.getElementById("profileImagePreview");
+  const success = document.getElementById("profileSuccess");
 
-  const STORAGE_KEY = "unveilUserProfile";
+  const mainName = document.getElementById("profileName");
+  const mainLocation = document.getElementById("profileLocation");
+  const mainBio = document.getElementById("profileBio");
+  const mainAvatar = document.getElementById("profileMainAvatar");
+
+  const sidebarName = document.getElementById("sidebarProfileName");
+  const sidebarAvatar = document.getElementById("sidebarProfileAvatar");
+  const sidebarBio = document.querySelector(".sidebar .profile-head p");
+
+  if (!form || !editButton) return;
+
+  function updateProfile(profile) {
+    mainName.textContent = profile.name;
+    mainLocation.textContent =
+      "⌖ " + profile.location + " • ◷ Joined March 2023";
+    mainBio.textContent = profile.bio;
+
+    if (profile.image) {
+      mainAvatar.src = profile.image;
+      preview.src = profile.image;
+
+      if (sidebarAvatar) sidebarAvatar.src = profile.image;
+    }
+
+    if (sidebarName) sidebarName.textContent = profile.name;
+    if (sidebarBio) sidebarBio.textContent = profile.bio;
+  }
 
   function loadProfile() {
-    const savedProfile = localStorage.getItem(STORAGE_KEY);
-    if (!savedProfile) return;
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) return;
 
     try {
-      const profile = JSON.parse(savedProfile);
-
-      nameElement.textContent = profile.name;
-      locationElement.textContent = "⌖ " + profile.location + " • ◷ Joined March 2023";
-      bioElement.textContent = profile.bio;
-
-      if (profile.image) {
-        mainAvatar.src = profile.image;
-      }
+      const profile = JSON.parse(saved);
+      updateProfile(profile);
     } catch (error) {
-      console.error("Could not load profile:", error);
+      console.error("Profile loading error:", error);
     }
   }
 
   editButton.addEventListener("click", function () {
-    nameInput.value = nameElement.textContent;
-    locationInput.value = locationElement.textContent
-      .replace("⌖ ", "")
-      .split(" • ")[0];
-    bioInput.value = bioElement.textContent;
+    const saved = localStorage.getItem(STORAGE_KEY);
 
-    imagePreview.src = mainAvatar.src;
+    if (saved) {
+      const profile = JSON.parse(saved);
+
+      nameInput.value = profile.name || "";
+      locationInput.value = profile.location || "";
+      bioInput.value = profile.bio || "";
+      if (profile.image) preview.src = profile.image;
+    } else {
+      nameInput.value = mainName.textContent;
+      locationInput.value = mainLocation.textContent
+        .replace("⌖ ", "").split(" • ")[0];
+      bioInput.value = mainBio.textContent;
+      preview.src = mainAvatar.src;
+    }
+
     imageInput.value = "";
-    successMessage.textContent = "";
+    success.textContent = "";
   });
 
   imageInput.addEventListener("change", function () {
     const file = imageInput.files[0];
+
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      alert("Please select an image file.");
-      imageInput.value = "";
-      return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Please choose an image smaller than 2 MB.");
+    if (!file.type.startsWith("image/") ||
+        file.size > 2 * 1024 * 1024) {
+      alert("Please select an image smaller than 2 MB.");
       imageInput.value = "";
       return;
     }
@@ -1677,20 +1702,20 @@ if (exploreTab) {
     const reader = new FileReader();
 
     reader.onload = function () {
-      imagePreview.src = reader.result;
+      preview.src = reader.result;
     };
 
     reader.readAsDataURL(file);
   });
 
-  profileForm.addEventListener("submit", function (event) {
+  form.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const profile = {
       name: nameInput.value.trim(),
       location: locationInput.value.trim(),
       bio: bioInput.value.trim(),
-      image: imagePreview.src
+      image: preview.src
     };
 
     if (!profile.name) {
@@ -1701,22 +1726,27 @@ if (exploreTab) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
 
-      nameElement.textContent = profile.name;
-      locationElement.textContent =
-        "⌖ " + profile.location + " • ◷ Joined March 2023";
-      bioElement.textContent = profile.bio;
-      mainAvatar.src = profile.image;
+      updateProfile(profile);
 
-      successMessage.textContent = "✓ Profile updated successfully!";
+      success.textContent = "✓ Profile updated successfully!";
+
+      const modal = document.getElementById("edit-profile-modal");
+
+      if (modal) {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+      }
+
     } catch (error) {
-      alert("Could not save your profile. Please try a smaller image.");
+      alert("Unable to save profile. Please try a smaller image.");
       console.error("Profile save error:", error);
     }
   });
 
   loadProfile();
 })();
-
 </script>
+
 </body>
 </html>
