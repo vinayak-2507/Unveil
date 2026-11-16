@@ -1338,3 +1338,17 @@ body.modal-open { overflow: hidden; }
 .gem-details-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: #1a2642; font-size: 22px; }
 .gem-details-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; color: #64748b; font-size: 12px; }
 @media (max-width: 560px) { .gem-details img { height: 200px; } .gem-details-copy { padding: 18px; } .gem-details-copy h2 { font-size: 20px; } .explore-map-section { margin-top: 24px; } }
+.explore-panel .explore-page { padding-top: 4px; }
+.saved-gems-section { margin: 18px 0 26px; }
+.saved-gems-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.saved-gems-heading .subheading { margin: 0; }
+.saved-gems-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.saved-gems-empty { grid-column: 1 / -1; padding: 18px; border: 1px dashed #d6c7b3; border-radius: 9px; color: #64748b; font-size: 13px; }
+.saved-gem-card { overflow: hidden; border: 1px solid #e2d5c4; border-radius: 10px; background: #fff; box-shadow: 0 4px 20px rgba(217,119,6,.06); }
+.saved-gem-card > img { width: 100%; height: 150px; object-fit: cover; }
+.saved-gem-copy { padding: 14px; }
+.saved-gem-copy h4 { margin: 0 0 4px; color: #1a2642; font-size: 15px; }
+.saved-gem-copy p { color: #64748b; font-size: 12px; line-height: 1.5; }
+.saved-gem-copy .saved-gem-location { margin-bottom: 6px; color: #9a6b2f; }
+.saved-gem-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 560px) { .saved-gems-grid { grid-template-columns: 1fr; } .saved-gem-card > img { height: 190px; } }

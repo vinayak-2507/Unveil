@@ -65,6 +65,7 @@
           syncAction(button, gem, kind);
           const cardButton = [...gem.card.querySelectorAll('.gem-action')][index];
           if (cardButton) syncAction(cardButton, gem, kind);
+          if (kind === 'saved') renderSavedGems();
         });
       });
       copy.append(modalActions);
@@ -76,12 +77,50 @@
     document.body.append(backdrop); close.focus();
   }
 
+  function renderSavedGems() {
+    const list = document.getElementById('savedGemsList');
+    const count = document.getElementById('savedGemCount');
+    if (!list || !count) return;
+
+    const savedGems = gems.filter((gem) => getState('saved').has(gem.id));
+    count.textContent = `${savedGems.length} saved ${savedGems.length === 1 ? 'gem' : 'gems'}`;
+    list.replaceChildren();
+
+    if (!savedGems.length) {
+      const empty = document.createElement('p');
+      empty.className = 'saved-gems-empty';
+      empty.textContent = 'Gems you save in Explore will appear here.';
+      list.append(empty);
+      return;
+    }
+
+    savedGems.forEach((gem) => {
+      const card = document.createElement('article'); card.className = 'saved-gem-card';
+      const image = document.createElement('img'); image.src = gem.image; image.alt = gem.title;
+      const copy = document.createElement('div'); copy.className = 'saved-gem-copy';
+      const category = document.createElement('span'); category.className = 'discovery-category'; category.textContent = `${gem.category[0].toUpperCase()}${gem.category.slice(1)}`;
+      const title = document.createElement('h4'); title.textContent = gem.title;
+      const location = document.createElement('p'); location.className = 'saved-gem-location'; location.textContent = `📍 ${gem.location}`;
+      const description = document.createElement('p'); description.textContent = gem.description;
+      const actions = document.createElement('div'); actions.className = 'saved-gem-actions';
+      const details = document.createElement('button'); details.type = 'button'; details.className = 'primary'; details.textContent = 'View details'; details.addEventListener('click', () => showDetails(gem));
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'secondary'; remove.textContent = 'Remove saved';
+      remove.addEventListener('click', () => {
+        setState(gem, 'saved', false);
+        const saveButton = [...gem.card.querySelectorAll('.gem-action')].find((button) => button.getAttribute('aria-label') === 'Save this gem');
+        if (saveButton) syncAction(saveButton, gem, 'saved');
+        renderSavedGems();
+      });
+      actions.append(details, remove); copy.append(category, title, location, description, actions); card.append(image, copy); list.append(card);
+    });
+  }
+
   gems.forEach((gem) => {
     gem.card.tabIndex = 0; gem.card.setAttribute('role', 'group'); gem.card.setAttribute('aria-label', `View details for ${gem.title}`);
     const actions = document.createElement('div'); actions.className = 'gem-actions';
     [['likes', 'Like this gem'], ['saved', 'Save this gem']].forEach(([kind, label]) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'gem-action'; button.setAttribute('aria-label', label); syncAction(button, gem, kind);
-      button.addEventListener('click', (event) => { event.stopPropagation(); setState(gem, kind, !getState(kind).has(gem.id)); syncAction(button, gem, kind); });
+      button.addEventListener('click', (event) => { event.stopPropagation(); setState(gem, kind, !getState(kind).has(gem.id)); syncAction(button, gem, kind); if (kind === 'saved') renderSavedGems(); });
       actions.append(button);
     });
     const detailsButton = document.createElement('button'); detailsButton.type = 'button'; detailsButton.className = 'gem-action gem-details-action'; detailsButton.textContent = 'Details'; detailsButton.setAttribute('aria-haspopup', 'dialog');
@@ -91,6 +130,7 @@
     gem.card.addEventListener('click', (event) => { if (!event.target.closest('button')) showDetails(gem); });
     gem.card.addEventListener('keydown', (event) => { if (event.target === gem.card && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); showDetails(gem); } });
   });
+  renderSavedGems();
 
   function updateResults() {
     const query = (exploreSearch?.value || '').trim().toLocaleLowerCase();
