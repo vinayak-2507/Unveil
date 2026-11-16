@@ -38,9 +38,9 @@
     <aside class="sidebar">
       <section class="profile-card ethnic-card">
         <div class="profile-head pattern">
-          <img class="profile-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=160&h=160&fit=crop&crop=face" alt="Priya Sharma">
-          <h2>Priya Sharma</h2>
-          <div class="muted">⌖ Mumbai, Maharashtra</div>
+         <img id="sidebarProfileAvatar" class="profile-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=160&h=160&fit=crop&crop=face" alt="Priya Sharma">
+          <h2 id="sidebarProfileName">Priya Sharma</h2>
+          
           <div class="muted small">◷ Joined March 2023</div>
           <p>Heritage enthusiast and street food explorer uncovering Mumbai's hidden treasures. From secret temples to authentic local eateries - I know where the real magic happens!</p>
         </div>
@@ -810,9 +810,9 @@
 
 
       <section class="tab-panel profile-panel">
-        <div class="section-card full-profile"><div class="profile-large"><img class="profile-large-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=200&h=200&fit=crop&crop=face" alt="Priya Sharma"><div><h2>Priya Sharma</h2><div class="muted">⌖ Mumbai, Maharashtra &nbsp; • &nbsp; ◷ Joined March 2023</div><p>Heritage enthusiast and street food explorer uncovering Mumbai's hidden treasures. From secret temples to authentic local eateries - I know where the real magic happens!</p>
-        <h3 class="subheading">Activity Overview</h3><div class="large-stats"><span><strong>28</strong> Gems</span><span><strong>2,156</strong> Likes</span><span><strong>487</strong> Followers</span><span><strong>203</strong> Following</span><span><strong>6</strong> Guides</span></div></div><div class="profile-large-actions">
-    <button type="button" class="secondary">Edit Profile</button>
+        <div class="section-card full-profile"><img id="profileMainAvatar" class="profile-large-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=200&h=200&fit=crop&crop=face" alt="Priya Sharma"><div><h2 id="profileName">Priya Sharma</h2><div class="muted" id="profileLocation">⌖ Mumbai, Maharashtra &nbsp; • &nbsp; ◷ Joined March 2023</div><p id="profileBio">Heritage enthusiast and street food explorer uncovering Mumbai's hidden treasures. From secret temples to authentic local eateries - I know where the real magic happens!</p>
+         <h3 class="subheading">Activity Overview</h3><div class="large-stats"><span><strong>28</strong> Gems</span><span><strong>2,156</strong> Likes</span><span><strong>487</strong> Followers</span><span><strong>203</strong> Following</span><span><strong>6</strong> Guides</span></div></div><div class="profile-large-actions">
+    <button type="button" class="secondary js-open-modal" data-modal="edit-profile-modal" id="editProfileBtn">Edit Profile</button>
     <button type="button" class="secondary">↗ Share</button>
     <button type="button" class="secondary" id="logoutBtn">↪ Logout</button>
 </div>
@@ -1039,6 +1039,54 @@
   </section>
 </div>
 
+<div class="modal-overlay" id="edit-profile-modal" aria-hidden="true">
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
+    <button class="modal-close" type="button" aria-label="Close">×</button>
+
+    <div class="modal-header">
+      <h2 id="edit-profile-title">Edit Your Profile</h2>
+      <p>Update your personal information and profile picture.</p>
+    </div>
+
+    <form class="modal-form" id="editProfileForm">
+
+      <div class="photo-upload">
+        <span class="form-label">Profile Picture</span>
+        <label class="upload-box">
+          <img id="profileImagePreview"
+               src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=200&h=200&fit=crop&crop=face"
+               alt="Profile picture preview"
+               style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover;">
+          <strong>Choose a new profile picture</strong>
+          <span class="upload-button">Upload Photo</span>
+          <input type="file" id="profileImageInput" accept="image/*">
+        </label>
+      </div>
+
+      <label>
+        <span>Full Name <b>*</b></span>
+        <input type="text" id="editName" required>
+      </label>
+
+      <label>
+        <span>Location</span>
+        <input type="text" id="editLocation" placeholder="Enter your location">
+      </label>
+
+      <label>
+        <span>Bio</span>
+        <textarea id="editBio" rows="4" placeholder="Tell others about yourself..."></textarea>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary modal-cancel">Cancel</button>
+        <button type="submit" class="primary">Save Changes</button>
+      </div>
+
+      <p class="form-success" id="profileSuccess" aria-live="polite"></p>
+    </form>
+  </section>
+</div>
 
 <div class="modal-overlay" id="crew-modal" aria-hidden="true">
   <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="crew-modal-title">
@@ -1239,6 +1287,7 @@
 
       const success = document.querySelector(".comment-success");
       success.textContent = "Comment added for this front-end session.";
+      
     });
   }
 })();
@@ -1557,6 +1606,147 @@ if (exploreTab) {
         sessionStorage.removeItem("showWelcome");
         window.location.href = "login.html";
     });
+    
 </script>
+
+<script>
+(function () {
+  const STORAGE_KEY = "unveilUserProfile";
+
+  const form = document.getElementById("editProfileForm");
+  const editButton = document.getElementById("editProfileBtn");
+
+  const nameInput = document.getElementById("editName");
+  const locationInput = document.getElementById("editLocation");
+  const bioInput = document.getElementById("editBio");
+  const imageInput = document.getElementById("profileImageInput");
+
+  const preview = document.getElementById("profileImagePreview");
+  const success = document.getElementById("profileSuccess");
+
+  const mainName = document.getElementById("profileName");
+  const mainLocation = document.getElementById("profileLocation");
+  const mainBio = document.getElementById("profileBio");
+  const mainAvatar = document.getElementById("profileMainAvatar");
+
+  const sidebarName = document.getElementById("sidebarProfileName");
+  const sidebarAvatar = document.getElementById("sidebarProfileAvatar");
+  const sidebarBio = document.querySelector(".sidebar .profile-head p");
+
+  if (!form || !editButton) return;
+
+  function updateProfile(profile) {
+    mainName.textContent = profile.name;
+    mainLocation.textContent =
+      "⌖ " + profile.location + " • ◷ Joined March 2023";
+    mainBio.textContent = profile.bio;
+
+    if (profile.image) {
+      mainAvatar.src = profile.image;
+      preview.src = profile.image;
+
+      if (sidebarAvatar) sidebarAvatar.src = profile.image;
+    }
+
+    if (sidebarName) sidebarName.textContent = profile.name;
+    if (sidebarBio) sidebarBio.textContent = profile.bio;
+  }
+
+  function loadProfile() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) return;
+
+    try {
+      const profile = JSON.parse(saved);
+      updateProfile(profile);
+    } catch (error) {
+      console.error("Profile loading error:", error);
+    }
+  }
+
+  editButton.addEventListener("click", function () {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+      const profile = JSON.parse(saved);
+
+      nameInput.value = profile.name || "";
+      locationInput.value = profile.location || "";
+      bioInput.value = profile.bio || "";
+      if (profile.image) preview.src = profile.image;
+    } else {
+      nameInput.value = mainName.textContent;
+      locationInput.value = mainLocation.textContent
+        .replace("⌖ ", "").split(" • ")[0];
+      bioInput.value = mainBio.textContent;
+      preview.src = mainAvatar.src;
+    }
+
+    imageInput.value = "";
+    success.textContent = "";
+  });
+
+  imageInput.addEventListener("change", function () {
+    const file = imageInput.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/") ||
+        file.size > 2 * 1024 * 1024) {
+      alert("Please select an image smaller than 2 MB.");
+      imageInput.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+      preview.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const profile = {
+      name: nameInput.value.trim(),
+      location: locationInput.value.trim(),
+      bio: bioInput.value.trim(),
+      image: preview.src
+    };
+
+    if (!profile.name) {
+      alert("Please enter your name.");
+      return;
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+
+      updateProfile(profile);
+
+      success.textContent = "✓ Profile updated successfully!";
+
+      const modal = document.getElementById("edit-profile-modal");
+
+      if (modal) {
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+      }
+
+    } catch (error) {
+      alert("Unable to save profile. Please try a smaller image.");
+      console.error("Profile save error:", error);
+    }
+  });
+
+  loadProfile();
+})();
+</script>
+
 </body>
 </html>
