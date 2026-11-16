@@ -11,8 +11,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!grid) return;
 
-    function safeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
-    function safeSet(key, value) { try { localStorage.setItem(key, value); } catch {} }
+    function safeGet(key) {
+      try {
+        const value = localStorage.getItem(key);
+        if (value !== null) return value;
+        const kind = key.startsWith('unveil-saved-') ? 'saved' : key.startsWith('unveil-liked-') ? 'likes' : null;
+        const index = cards.findIndex(card => key.endsWith(card.querySelector('h4')?.textContent.trim()));
+        return kind && JSON.parse(localStorage.getItem('unveil-' + kind) || '[]').includes('explore-' + index) ? 'true' : null;
+      } catch { return null; }
+    }
+    function safeSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        const kind = key.startsWith('unveil-saved-') ? 'saved' : 'likes';
+        const index = cards.findIndex(card => key.endsWith(card.querySelector('h4')?.textContent.trim()));
+        const stored = JSON.parse(localStorage.getItem('unveil-' + kind) || '[]');
+        const rows = stored.filter(id => id !== 'explore-' + index);
+        if (value === 'true') rows.push('explore-' + index);
+        localStorage.setItem('unveil-' + kind, JSON.stringify(rows));
+      } catch { window.Unveil.notice('Your browser could not save this interaction.'); }
+    }
     document.querySelector('.search-wrap input')?.addEventListener('input', event => {
       searchInput.value = event.target.value;
       window.unveilFilterExploreGems?.();
@@ -90,6 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <h2 id="gem-details-title"></h2>
                 <p class="gem-modal-location"></p>
                 <p class="gem-modal-description"></p>
+                <div class="gem-modal-actions"></div>
             </div>
         </div>
     `;
@@ -109,6 +128,13 @@ document.addEventListener("DOMContentLoaded", () => {
         modal.querySelector("#gem-details-title").textContent = data.title || "Hidden gem";
         modal.querySelector(".gem-modal-location").textContent = data.location ? `📍 ${data.location}` : "";
         modal.querySelector(".gem-modal-description").textContent = data.description || "";
+        const source = cards.find(card => data.id && card.dataset.gemId === data.id) || cards.find(card => card.querySelector('h4')?.textContent.trim() === data.title);
+        const actions = modal.querySelector('.gem-modal-actions'); actions.replaceChildren();
+        source?.querySelectorAll('.gem-like-btn, .gem-save-btn').forEach(original => {
+          const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary';
+          const sync = () => { button.textContent = original.textContent; button.setAttribute('aria-pressed', original.getAttribute('aria-pressed')); };
+          sync(); button.addEventListener('click', () => { original.click(); sync(); }); actions.append(button);
+        });
         modal.classList.add("active");
         document.body.classList.add("modal-open");
         modal.querySelector(".gem-modal-close").focus();
@@ -127,6 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // LIKE AND SAVE INTERACTIONS
     cards.forEach((card, index) => {
+        card.id = `featured-${index}`;
         const content = card.querySelector(".discovery-content");
         if (!content) return;
 
@@ -183,32 +210,11 @@ document.addEventListener("DOMContentLoaded", () => {
         card.addEventListener('keydown', event => {
           if (event.target === card && ['Enter', ' '].includes(event.key)) { event.preventDefault(); card.click(); }
         });
-        // OPEN DETAILS WHEN CARD IS CLICKED
-        card.addEventListener("click", event => {
-            if (event.target.closest("button, a")) return;
-            const image = card.querySelector("img");
-            const category = content.querySelector(".discovery-category");
-            const description = content.querySelector("p");
-            const location = content.querySelector(".discovery-meta span");
-
-            const modalImage = modal.querySelector(".gem-modal-image");
-            modalImage.src = image ? image.src : "";
-            modalImage.alt = image ? image.alt : title;
-
-            modal.querySelector(".gem-modal-category").textContent =
-                category ? category.textContent : "";
-
-            modal.querySelector("#gem-details-title").textContent = title;
-
-            modal.querySelector(".gem-modal-location").textContent =
-                location ? location.textContent : "";
-
-            modal.querySelector(".gem-modal-description").textContent =
-                description ? description.textContent : "";
-
-            modal.classList.add("active");
-        document.body.classList.add("modal-open");
-        modal.querySelector(".gem-modal-close").focus();
+        card.addEventListener('click', event => {
+          if (event.target.closest('button, a')) return;
+          window.unveilOpenGemDetails({ title, image: card.querySelector('img')?.src || '', category: content.querySelector('.discovery-category')?.textContent || '', location: content.querySelector('.discovery-meta span')?.textContent.replace(/^📍\s*/, '') || '', description: content.querySelector('p')?.textContent || '' });
         });
     });
+    const linked = document.getElementById(location.hash.slice(1));
+    if (linked?.matches('.explore-discovery-card')) { linked.scrollIntoView({block:'center'}); linked.click(); }
 });

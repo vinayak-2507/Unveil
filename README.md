@@ -15,7 +15,8 @@ If port 3000 is occupied, stop the previous preview or run `PORT=3002 npm start`
 - `explore.html`: featured discoveries, shared submitted Gems, search and category filters, details, likes, saved Gems and a Leaflet map. Optional coordinates place submitted Gems on the map.
 - `guides.html`: create and save Guides; filter by destination, category, duration or text, sort, and open details.
 - `profile.html`: logged-in identity, edit profile, logout, recent Gems and saved Gems.
-- `leaderboard.html`: period filters for registered explorers' submitted Gems, labelled featured examples, and saved community crews.
+- `leaderboard.html`: period filters for registered explorers' submitted Gems, labelled featured examples, and community-crew links.
+- `crew.html`: validated trip creation, dates and member limits, plus persistent account-aware join/leave membership.
 
 ## Data
 
@@ -25,8 +26,8 @@ Registration and profile data save to `data/users.json`, which is ignored by Git
 
 A verified browser-only account from the earlier prototype can be moved to this server on its first successful login. Existing browser Gems remain visible on Discover without automatic migration. Browser-only account records are preserved. Existing SQLite databases from separate teammate deployments are not imported by this integration.
 
-Likes and bookmarks are browser-local. Shared submitted Gems use matching IDs on Discover, Explore and Profile. Featured Explore samples retain their original browser interaction storage. Leaderboard counts use server submissions by registered accounts, not the viewer's browser-local likes. Sample images, map tiles and Leaflet require internet access; cards and filtering remain usable when the map cannot load. Location names are not sent to a third-party geocoder automatically.
+Likes and bookmarks are browser-local. Shared submitted Gems use matching IDs on Discover, Explore and Profile. Featured Explore sample saves also appear in Profile and can be removed there. Legacy saved-state keys remain supported. Leaderboard counts use server submissions by registered accounts, not the viewer's browser-local likes. Sample images, map tiles and Leaflet require internet access; cards and filtering remain usable when the map cannot load. Location names are not sent to a third-party geocoder automatically. Live location starts only after clicking its button and allowing the browser permission. It displays straight-line distances, not directions. Location coordinates are not saved by the app; map tile requests may reveal the displayed map area to OpenStreetMap. Stop the feature to end the watcher.
 
 ## Checks
 
-Run `npm test` for the API/persistence integration suite. See `INTEGRATION-REVIEW.md` for source branches, integration decisions, browser checks and the proposed merge plan.
+Run `npm test` for the 15-test API/persistence/location integration suite. `npm run preview` starts the same full server as `npm start`. See `INTEGRATION-REVIEW.md` for source branches, integration decisions, browser checks and the proposed merge plan.

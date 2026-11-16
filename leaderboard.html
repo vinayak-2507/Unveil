@@ -44,8 +44,8 @@
     </aside>
 
     <section class="content">
-      <div class="page-heading"><h1><span>Community</span><em> Leaderboard</em></h1><div class="heading-actions"><button type="button" class="primary js-open-modal" data-modal="crew-modal">+ Create Crew</button></div></div>
-      <nav class="tabs" aria-label="Main navigation"><a href="discover.html">🔭 <span>Discover</span></a><a href="explore.html">🌐 <span>Explore</span></a><a href="guides.html">➜ <span>Guides</span></a><a href="profile.html">○ <span>Profile</span></a><a href="leaderboard.html" aria-current="page">🏆 <span>Leaderboard</span></a></nav>
+      <div class="page-heading"><h1><span>Community</span><em> Leaderboard</em></h1><div class="heading-actions"><a href="crew.html" class="primary">+ Create Crew</a></div></div>
+      <nav class="tabs" aria-label="Main navigation"><a href="discover.html">🔭 <span>Discover</span></a><a href="explore.html">🌐 <span>Explore</span></a><a href="guides.html">➜ <span>Guides</span></a><a href="profile.html">○ <span>Profile</span></a><a href="leaderboard.html" aria-current="page">🏆 <span>Leaderboard</span></a><a href="crew.html">👥 <span>Crews</span></a></nav>
 
 <section class="tab-panel leaderboard-panel">
         <div class="section-card"><h2>🏆 Featured Explorers</h2><div class="leader-tabs"><button type="button">Weekly</button><button type="button">Monthly</button><button type="button">Annual</button></div><p class="muted leader-note">Featured community examples. The live community ranking above uses your selected period.</p><div class="leader-list"><div class="leader-row leader-top"><div class="rank">#1</div><img src="https://images.unsplash.com/photo-1616098055249-3a594c1df11c?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Ananya Iyer"><div class="leader-person"><strong>Ananya Iyer</strong><span>Chennai, Tamil Nadu</span><em>Mandir Ka Mahatma</em></div><div class="leader-stat"><strong>52</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>3,247</strong><span>likes</span></div></div><div class="leader-row "><div class="rank">#2</div><img src="https://images.unsplash.com/photo-1596633816484-10da10b748e4?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Soutik Banerjee"><div class="leader-person"><strong>Soutik Banerjee</strong><span>Kolkata, West Bengal</span><em>Bangali Babu</em></div><div class="leader-stat"><strong>48</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>2,891</strong><span>likes</span></div></div><div class="leader-row "><div class="rank">#3</div><img src="https://images.unsplash.com/photo-1663082076137-486bc3ff6fd7?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Rashmi Panda"><div class="leader-person"><strong>Rashmi Panda</strong><span>Bhubaneswar, Odisha</span><em>Kalinga Ki Rani</em></div><div class="leader-stat"><strong>43</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>2,634</strong><span>likes</span></div></div><div class="leader-row "><div class="rank">#4</div><img src="https://images.unsplash.com/photo-1628157346685-9822ae367e06?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Rajesh Kumar"><div class="leader-person"><strong>Rajesh Kumar</strong><span>Varanasi, Uttar Pradesh</span><em>Virasat Guide</em></div><div class="leader-stat"><strong>39</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>2,156</strong><span>likes</span></div></div><div class="leader-row "><div class="rank">#5</div><img src="https://images.unsplash.com/photo-1704927768421-bc9549b5097d?w=80&h=80&fit=crop&crop=face" class="avatar" alt="Kabita Sharma"><div class="leader-person"><strong>Kabita Sharma</strong><span>Darjeeling, West Bengal</span><em>Cha Ka Raaja</em></div><div class="leader-stat"><strong>35</strong><span>gems</span></div><div class="leader-stat likes-stat"><strong>1,843</strong><span>likes</span></div></div></div></div>
@@ -53,51 +53,6 @@
     </section>
   </div>
 </main>
-
-<div class="modal-overlay" id="crew-modal" aria-hidden="true">
-  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="crew-modal-title">
-    <button class="modal-close" type="button" aria-label="Close">×</button>
-
-    <div class="modal-header">
-      <h2 id="crew-modal-title">Create Your Crew</h2>
-      <p>Bring explorers together and create a community around the places you love discovering.</p>
-    </div>
-
-    <form class="modal-form">
-      <label>
-        <span>Crew Name <b>*</b></span>
-        <input type="text" placeholder="e.g. Weekend Explorers" required>
-      </label>
-
-      <label>
-        <span>About the Crew</span>
-        <textarea rows="4" placeholder="Tell people what your crew explores..."></textarea>
-      </label>
-
-      <label>
-        <span>Category <b>*</b></span>
-        <select required>
-          <option value="">Select a category</option>
-          <option>Travel</option>
-          <option>Food</option>
-          <option>Heritage</option>
-          <option>Nature</option>
-          <option>Photography</option>
-        </select>
-      </label>
-
-      <label>
-        <span>Location</span>
-        <input type="text" placeholder="e.g. Mumbai, Delhi, Rajasthan">
-      </label>
-
-      <div class="modal-actions">
-        <button type="button" class="secondary modal-cancel">Cancel</button>
-        <button type="submit" class="primary">Create Crew</button>
-      </div>
-    </form>
-  </section>
-</div>
 
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/app.js" defer></script>

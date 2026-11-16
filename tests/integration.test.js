@@ -23,7 +23,7 @@ test('Gems, Guides, comments and crews use the same account and persist JSON', a
     ['/api/gems', 'gem', {title:'A hidden courtyard',location:'Delhi',category:'Heritage & Culture',description:'An ancient courtyard worth a quiet morning visit.',latitude:28.6,longitude:77.2}],
     ['/api/guides', 'guide', {title:'A Delhi weekend',destination:'Delhi',category:'Heritage',duration:'2 Days',budget:'Moderate',description:'Explore old streets, architecture and local food.'}],
     ['/api/comments', 'comment', {gemId:'static-123',text:'A useful place to explore.'}],
-    ['/api/crews', 'crew', {name:'Weekend Explorers',category:'Travel',description:'Local weekend trips',location:'Delhi'}]
+    ['/api/crews', 'crew', {name:'Weekend Explorers',category:'Travel',description:'Local weekend trips',location:'Delhi',startDate:'2027-01-10',endDate:'2027-01-12',memberLimit:6}]
   ];
   for (const [route, key, payload] of cases) {
     const response = await call(route,payload); assert.equal(response.status,201); const row=(await response.json())[key]; assert.equal(row.authorId,user.id); assert.equal(row.author,'Demo Explorer');
@@ -45,7 +45,7 @@ test('profile saves, logout invalidates the session, login restores it', async (
   assert.equal((await response.json()).user.name,'Updated Explorer');
 });
 test('all pages and imported assets load; account JSON is never public', async () => {
-  for (const page of ['index','discover','explore','guides','profile','leaderboard','login','register']) assert.equal((await call('/'+page+'.html')).status,200);
+  for (const page of ['index','discover','explore','guides','profile','leaderboard','crew','login','register']) assert.equal((await call('/'+page+'.html')).status,200);
   for (const route of ['/assets/js/site.js','/assets/js/explore-live.js','/assets/css/explore-integration.css']) assert.equal((await call(route)).status,200);
   assert.equal((await call('/data/users.json')).status,404);
   const stats=await (await call('/api/stats')).json(); assert.equal(stats.gems,1); assert.equal(stats.explorers,1); assert.equal(stats.cities,1);

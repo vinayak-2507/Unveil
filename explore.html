@@ -47,7 +47,7 @@
 
     <section class="content">
       <div class="page-heading"><h1><span>Explore</span><em> Hidden Gems</em></h1><div class="heading-actions"><button type="button" class="primary js-open-modal" data-modal="gem-modal">+ Create Gem</button></div></div>
-      <nav class="tabs" aria-label="Main navigation"><a href="discover.html">🔭 <span>Discover</span></a><a href="explore.html" aria-current="page">🌐 <span>Explore</span></a><a href="guides.html">➜ <span>Guides</span></a><a href="profile.html">○ <span>Profile</span></a><a href="leaderboard.html">🏆 <span>Leaderboard</span></a></nav>
+      <nav class="tabs" aria-label="Main navigation"><a href="discover.html">🔭 <span>Discover</span></a><a href="explore.html" aria-current="page">🌐 <span>Explore</span></a><a href="guides.html">➜ <span>Guides</span></a><a href="profile.html">○ <span>Profile</span></a><a href="leaderboard.html">🏆 <span>Leaderboard</span></a><a href="crew.html">👥 <span>Crews</span></a></nav>
 
 <section class="tab-panel explore-panel">
 
@@ -195,6 +195,7 @@
         </div>
 
         <p id="explore-map-note" role="status">Featured locations are shown on the map. Add coordinates to place a new gem.</p>
+        <div class="map-location-tools"><button type="button" class="secondary" id="locate-user" aria-pressed="false">Show my live location</button><p id="location-status" role="status">Use your location to find the closest visible Gem. Coordinates stay in this browser; displaying your position may request map tiles around it from OpenStreetMap.</p><p id="nearest-gem" role="status" hidden></p></div>
         <div id="explore-map"></div>
 
   </div>
@@ -284,5 +285,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="assets/js/explore.js" defer></script>
 <script src="assets/js/explore-live.js" defer></script>
+<script src="assets/js/distance.js" defer></script>
+<script src="assets/js/explore-location.js" defer></script>
 </body>
 </html>

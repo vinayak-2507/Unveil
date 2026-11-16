@@ -155,6 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const item = { card, data: cardDetails(card), marker: null };
     items.push(item);
+    window.dispatchEvent(new Event("unveil:explore-updated"));
     return item;
   }
 
@@ -172,6 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const card = document.createElement("article");
     card.className = `explore-discovery-card ${type}-card`;
     card.dataset.gemId = id;
+    card.id = `submitted-${id}`;
     card.dataset.dynamicGem = "true";
     if (rawGem.latitude != null && Number.isFinite(Number(rawGem.latitude))) card.dataset.lat = Number(rawGem.latitude);
     if (rawGem.longitude != null && Number.isFinite(Number(rawGem.longitude))) card.dataset.lng = Number(rawGem.longitude);
@@ -240,6 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const payload = await response.json();
       const gems = Array.isArray(payload) ? payload : (payload.gems || []);
       const added = gems.reduce((count, gem) => count + (appendGem(gem) ? 1 : 0), 0);
+      window.dispatchEvent(new Event("unveil:explore-updated"));
       if (apiStatus) apiStatus.textContent = added
         ? `${added} submitted ${added === 1 ? "gem is" : "gems are"} included with the six featured discoveries.`
         : "Submitted gems are connected. The six featured discoveries stay available below.";
@@ -256,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     map = window.L.map(mapElement, { scrollWheelZoom: false }).setView([22.8, 79], 4.5);
-    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
@@ -276,17 +279,23 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener("resize", () => { if (map) map.invalidateSize(); });
   search?.addEventListener("input", syncMapFilters);
+  search?.addEventListener("input", () => window.dispatchEvent(new Event("unveil:explore-updated")));
   document.querySelector('.search-wrap input')?.addEventListener('input', syncMapFilters);
+  document.querySelector('.search-wrap input')?.addEventListener('input', () => window.dispatchEvent(new Event('unveil:explore-updated')));
   document.querySelectorAll('.explore-filters input[name="explore-filter"]').forEach(filter => {
     filter.addEventListener("change", syncMapFilters);
+    filter.addEventListener("change", () => window.dispatchEvent(new Event("unveil:explore-updated")));
   });
   const originalFilter = window.unveilFilterExploreGems;
   if (originalFilter) {
     window.unveilFilterExploreGems = () => {
       originalFilter();
       syncMapFilters();
+      window.dispatchEvent(new Event("unveil:explore-updated"));
     };
   }
+  window.Unveil.explore = { map, items };
+  window.dispatchEvent(new Event("unveil:explore-updated"));
   fetchGems();
 
   window.addEventListener('unveil:gem-saved', event => {

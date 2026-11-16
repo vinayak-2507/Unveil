@@ -3501,3 +3501,12 @@ body.page-profile .page-heading .heading-actions {
 .leader-tabs button.active { background: #d9a441; color: #171717; }
 .header-actions { flex-wrap: wrap; }
 @media (max-width: 480px) { .coordinate-fields { grid-template-columns: 1fr; } }
+
+/* Teammate updates: shared navigation and Crew page. */
+.tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.page-crew #crewForm { margin-top: 18px; }
+.page-crew .section-card { margin-bottom: 22px; }
+.crew-card { padding: 20px; border: 1px solid #e2d5c4; border-radius: 12px; margin-top: 16px; }
+.crew-card p { margin: 10px 0; line-height: 1.6; overflow-wrap: anywhere; }
+.crew-card button { margin-top: 8px; }
+@media (max-width: 480px) { .tabs a { padding-left: 3px; padding-right: 3px; font-size: 10px; } }

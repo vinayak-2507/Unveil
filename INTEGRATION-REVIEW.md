@@ -55,3 +55,17 @@ This completes the connected second-evaluation scope. Remaining limitations: one
 2. Bring the reviewed integration into evaluation-base and repeat the final smoke check.
 3. Refresh main and review the combined diff, including the superseded standalone login/register/server files from old main.
 4. Only after explicit user approval, reconcile and merge into main. Verify the final tree rather than assuming a conflict-free merge preserves the multipage design. Push only the approved target.
+
+## Latest teammate update — 16 November 2026
+
+Reviewed GitHub PR #11 (Preksha, f1550b1) and PR #10 (Shivaas, 282f0db). Both target main and are based on older page/server layouts, so their finished functionality was selectively integrated rather than overwriting the unified implementation.
+
+Preksha: added a linked crew.html page with destination, description, start/end dates and member limits. Crew creation uses the existing JSON writer. Join/leave now saves authenticated membership to data/crews.json instead of only changing the page in memory. The server validates dates and capacity, prevents duplicate memberships, and serializes concurrent joins so a crew cannot overfill. The current user's existing JSON submissions are not replaced with the branch's example crews.json file.
+
+Shivaas: adopted the standard OpenStreetMap tile host, warmer Explore styles, saved featured Gems in Profile, removal of saved Gems, and Like/Save actions inside details. Both the previous featured-save keys and his newer array keys are supported. Added opt-in live location, accuracy/status feedback, per-card straight-line distances and nearest visible Gem. Stopping location or leaving the page clears the watcher. Coordinates are not saved or sent to the app server; displaying the map may request tiles around the shown location from OpenStreetMap.
+
+The static-only preview command from Shivaas's older branch is replaced by npm run preview as an alias for the actual Node server, so registration and JSON endpoints keep working. Errors from Live Server now explain how to open the full site on localhost:3000.
+
+Validation: 15 tests pass, including concurrent Crew capacity, idempotent joins, leave persistence, malformed dates, distance math, permission-denial handling and watcher cleanup using synthetic positions. Browser-tested Crew create/leave/rejoin after refresh, featured Explore Save/Details, Profile saved count/removal and six-page navigation. Six pages checked at 390×844; Explore/Profile/Crews checked at 1366×768. Real location permission was not requested during testing. Existing user comments and Guides are backed up and preserved locally, not committed or pushed.
+
+The raw PRs remain open because they target main. The final reviewed candidate retains main's history and the tested integration tree, replacing obsolete standalone server/login/register files with the unified implementation. Merging/pushing main still requires the user's explicit approval.

@@ -1,28 +1,14 @@
 (async () => {
   const { api, notice } = window.Unveil;
-  const crewForm = document.querySelector('#crew-modal form');
-  if (crewForm) {
-    const controls = crewForm.querySelectorAll('input, textarea, select');
-    ['name', 'description', 'category', 'location'].forEach((name, index) => controls[index].name = name);
-    controls[0].minLength = 3; controls[0].maxLength = 80; controls[1].maxLength = 1000; controls[3].maxLength = 120;
-    const feedback = document.createElement('p'); feedback.className = 'form-feedback'; feedback.setAttribute('role', 'status'); crewForm.append(feedback);
-    const list = document.createElement('section'); list.className = 'section-card'; list.innerHTML = '<h2>Community crews</h2><div class="crew-list"></div>';
-    document.querySelector('.content').append(list);
-    function add(crew) {
-      const article = document.createElement('article'); article.className = 'community-item';
-      const heading = document.createElement('h3'); heading.textContent = crew.name;
-      const text = document.createElement('p'); text.textContent = `${crew.category} · ${crew.location || 'Everywhere'} · ${crew.description || 'Come explore together.'}`;
-      article.append(heading, text); list.querySelector('div').prepend(article);
-    }
-    api('/api/crews').then(({ crews }) => { crews.forEach(add); if (!crews.length) list.querySelector('div').textContent = 'No crews yet. Create the first one.'; }).catch(error => notice(error.message));
-    crewForm.addEventListener('submit', async event => {
-      event.preventDefault(); const button = crewForm.querySelector('[type=submit]'); if (button.disabled) return; button.disabled = true;
-      try {
-        const { crew } = await api('/api/crews', Object.fromEntries(new FormData(crewForm)));
-        if (!list.querySelector('article')) list.querySelector('div').textContent = '';
-        add(crew); crewForm.reset(); feedback.textContent = 'Your crew has been created.';
-      } catch (error) { feedback.textContent = error.message; } finally { button.disabled = false; }
-    });
+  if (document.querySelector('.leaderboard-panel')) {
+    const section = document.createElement('section'); section.className = 'section-card';
+    section.innerHTML = '<h2>Community crews</h2><p><a href="crew.html">Create a crew, join a trip, or view all crews →</a></p><div class="crew-list"></div>';
+    document.querySelector('.content').append(section);
+    api('/api/crews').then(({crews}) => {
+      const target = section.querySelector('.crew-list');
+      crews.slice(-3).reverse().forEach(crew => { const row = document.createElement('p'); row.className = 'community-item'; row.textContent = `${crew.name} · ${crew.destination || crew.location || 'Destination to be arranged'} · ${crew.members}/${crew.memberLimit} members`; target.append(row); });
+      if (!crews.length) target.textContent = 'No crews yet. Create the first one.';
+    }).catch(error => notice(error.message));
   }
   if (document.querySelector('.leaderboard-panel')) {
     const panel = document.querySelector('.leaderboard-panel');
@@ -49,7 +35,7 @@
   let gems = [], guides = [];
   try { const result = await Promise.all([api('/api/gems'),api('/api/guides')]); gems=result[0].gems;guides=result[1].guides; } catch(error) {notice(error.message);}
   const panel = document.querySelector('.profile-panel');
-  function read(key,fallback) {try {return JSON.parse(localStorage.getItem(key)) || fallback;}catch{return fallback;}}
+  function read(key,fallback) {try {const value=JSON.parse(localStorage.getItem(key));return Array.isArray(fallback)&&!Array.isArray(value)?fallback:value??fallback;}catch{return fallback;}}
   function item(gem,target) {
     const card=document.createElement('article'); card.className='community-item';
     const link=document.createElement('a'); link.href=`discover.html#gem-${gem.id}`; link.textContent=gem.title;
@@ -63,23 +49,52 @@
     document.querySelectorAll('.profile-badges,.badges-box').forEach(el=>el.hidden=true);
     const snapshots=document.querySelectorAll('.snapshot-item strong');if(snapshots[0])snapshots[0].textContent=user.location||'Not set';if(snapshots[1])snapshots[1].textContent='0';if(snapshots[2])snapshots[2].textContent=new Set(mine.map(g=>g.location.toLowerCase())).size;
   } else {notice('You are viewing the sample profile. Log in to see and edit your own activity.');}
-  const saved=document.createElement('section');saved.className='section-card';saved.id='saved';saved.innerHTML='<h2>Saved Gems</h2><div class="saved-gems-list"></div>';panel.append(saved);
-  const target=saved.querySelector('div'); const bookmarks=read('unveil_gem_bookmarks',[]);
-  const savedGems=gems.filter(gem=>bookmarks.includes('created-'+gem.id)||read('unveil-saved-'+gem.id,false)===true);
-  savedGems.forEach(gem=>item(gem,target));
-  if(bookmarks.some(id=>id.startsWith('static-'))) {
-    try {
-      const doc=new DOMParser().parseFromString(await (await fetch('discover.html')).text(),'text/html');
-      doc.querySelectorAll('.gem-card').forEach((card,index)=>{
-        const title=card.querySelector('.gem-copy h3')?.textContent.trim()||'';
-        const author=card.querySelector('.author-name-row a')?.textContent.trim()||'';
-        const location=Array.from(card.querySelectorAll('.author-meta')).map(el=>el.textContent.trim()).join(' ');
-        const id=`static-${encodeURIComponent(title)}-${encodeURIComponent(author)}-${encodeURIComponent(location)}`;
-        if(bookmarks.includes(id)) {const link=document.createElement('a');link.className='community-item';link.href='discover.html#sample-'+(index+1);link.textContent=title;target.append(link);}
+  const saved = document.createElement('section'); saved.className='section-card'; saved.id='saved';
+  saved.innerHTML = '<h2>Saved Gems</h2><p id="savedGemCount" role="status"></p><div class="saved-gems-list"></div>'; panel.append(saved);
+  const target = saved.querySelector('.saved-gems-list');
+  let featured = [], discoverSamples = [];
+  try {
+    const parser = new DOMParser();
+    const [exploreText, discoverText] = await Promise.all(['explore.html','discover.html'].map(async url => (await fetch(url)).text()));
+    const doc = parser.parseFromString(exploreText,'text/html');
+    featured = [...doc.querySelectorAll('.explore-discovery-card')].map((card,index) => ({ id:'explore-'+index, title:card.querySelector('h4').textContent.trim(), location:card.querySelector('.discovery-meta span')?.textContent || '', href:'explore.html#featured-'+index }));
+    const discoverDoc = parser.parseFromString(discoverText,'text/html');
+    discoverSamples = [...discoverDoc.querySelectorAll('.gem-card')].map((card,index) => {
+      const title=card.querySelector('.gem-copy h3')?.textContent.trim()||'';
+      const author=card.querySelector('.author-name-row a')?.textContent.trim()||'';
+      const location=[...card.querySelectorAll('.author-meta')].map(el=>el.textContent.trim()).join(' ');
+      return {title,location,id:`static-${encodeURIComponent(title)}-${encodeURIComponent(author)}-${encodeURIComponent(location)}`,href:'discover.html#sample-'+(index+1)};
+    });
+  } catch { notice('Some saved featured Gems could not be loaded.'); }
+  function renderSaved() {
+    const bookmarks=read('unveil_gem_bookmarks',[]), legacy=read('unveil-saved',[]);
+    const rows = [
+      ...gems.filter(gem=>bookmarks.includes('created-'+gem.id)||read('unveil-saved-'+gem.id,false)===true).map(gem=>({...gem,key:'created-'+gem.id,href:'discover.html#gem-'+gem.id})),
+      ...featured.filter(gem=>read('unveil-saved-'+gem.title,false)===true||legacy.includes(gem.id)).map(gem=>({...gem,featured:true})),
+      ...discoverSamples.filter(gem=>bookmarks.includes(gem.id)).map(gem=>({...gem,key:gem.id}))
+    ];
+    target.replaceChildren();
+    for (const gem of rows) {
+      const card=document.createElement('article');card.className='community-item';
+      const link=document.createElement('a');link.href=gem.href;link.textContent=gem.title;
+      const text=document.createElement('p');text.textContent=gem.location;
+      const remove=document.createElement('button');remove.type='button';remove.className='secondary';remove.textContent='Remove saved Gem';
+      remove.addEventListener('click',()=>{
+        try {
+          if(gem.featured) {
+            localStorage.setItem('unveil-saved-'+gem.title,'false');localStorage.setItem('unveil-saved',JSON.stringify(legacy.filter(id=>id!==gem.id)));
+          } else {
+            localStorage.setItem('unveil_gem_bookmarks',JSON.stringify(bookmarks.filter(id=>id!==gem.key)));localStorage.setItem('unveil-saved-'+gem.id,'false');
+          }
+          renderSaved();
+        }catch{notice('Your browser could not remove the saved Gem.');}
       });
-    } catch {notice('Some saved sample Gems could not be loaded.');}
+      card.append(link,text,remove);target.append(card);
+    }
+    document.getElementById('savedGemCount').textContent = `${rows.length} saved ${rows.length===1?'Gem':'Gems'}`;
+    if(!rows.length)target.textContent='Gems saved on Discover and Explore will appear here.';
   }
-  if(!target.children.length)target.textContent='Bookmark a Gem on Discover or save one on Explore to find it here.';
+  renderSaved();
   const modal=document.createElement('div');modal.className='modal-overlay';modal.id='profile-modal';modal.setAttribute('aria-hidden','true');
   modal.innerHTML='<section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title"><button class="modal-close" type="button" aria-label="Close">×</button><h2 id="profile-edit-title">Edit Profile</h2><form class="modal-form"><label>Name<input name="name" minlength="2" maxlength="80" required></label><label>Location<input name="location" maxlength="120"></label><label>About you<textarea name="bio" maxlength="500" rows="4"></textarea></label><p class="form-feedback" role="status"></p><button type="submit" class="primary">Save Profile</button></form></section>';
   document.body.append(modal);

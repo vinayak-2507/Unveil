@@ -4,6 +4,7 @@
     try {
       response = await fetch(url, { method: payload === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json' }, ...(payload === undefined ? {} : { body: JSON.stringify(payload) }), signal: AbortSignal.timeout(15000) });
     } catch { throw new Error('Could not reach Unveil. Check the server and try again.'); }
+    if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Open Unveil at http://localhost:3000 after running npm start. Live Server cannot process this form.');
     const result = await response.json().catch(() => ({}));
     if (!response.ok) { const error = new Error(result.error || 'The request could not be completed.'); error.status = response.status; throw error; }
     return result;

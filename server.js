@@ -119,6 +119,42 @@ async function authentication(request, response, route) {
   startSession(response, user);
   return json(response, 200, { user: publicUser(user) });
 }
+function crewMembers(crew) {
+  return Array.isArray(crew.memberIds) ? [...new Set(crew.memberIds)] : (crew.authorId ? [crew.authorId] : []);
+}
+function publicCrew(crew, user) {
+  const { memberIds, ...fields } = crew;
+  const members = crewMembers(crew);
+  return { ...fields, members: members.length, memberLimit: crew.memberLimit || 50, joined: Boolean(user && members.includes(user.id)) };
+}
+function validDate(value, label) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw fail(`Enter a valid ${label}.`);
+  const date = new Date(value + 'T00:00:00Z');
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw fail(`Enter a valid ${label}.`);
+  return value;
+}
+async function crewMembership(request, response, id) {
+  if (request.method !== 'POST') throw fail('Use POST.', 405);
+  const user = await currentUser(request);
+  if (!user) throw fail('Log in to join or leave a crew.', 401);
+  const input = await body(request);
+  if (typeof input.join !== 'boolean') throw fail('Specify whether to join or leave.');
+  const result = await transaction(async () => {
+    const crews = await read('crews');
+    const crew = crews.find(row => row.id === id);
+    if (!crew) throw fail('This crew was not found.', 404);
+    const members = crewMembers(crew);
+    const index = members.indexOf(user.id);
+    if (input.join && index < 0) {
+      if (members.length >= (crew.memberLimit || 50)) throw fail('This crew is full.', 409);
+      members.push(user.id);
+    } else if (!input.join && index >= 0) members.splice(index, 1);
+    crew.memberIds = members;
+    await write('crews', crews);
+    return publicCrew(crew, user);
+  });
+  return json(response, 200, { crew: result });
+}
 async function handle(request, response) {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'POST' && request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) throw fail('Open the form on the Unveil website.', 403);
@@ -127,9 +163,15 @@ async function handle(request, response) {
     const [gems, users] = await Promise.all([read('gems'), read('users')]);
     return json(response, 200, { gems: gems.length, explorers: users.length, cities: new Set(gems.map(gem => gem.location.trim().toLowerCase())).size });
   }
+  const membership = /^\/api\/crews\/([a-f0-9-]+)\/membership$/.exec(url.pathname);
+  if (membership) return crewMembership(request, response, membership[1]);
   const name = ({ '/api/gems': 'gems', '/api/comments': 'comments', '/api/guides': 'guides', '/api/crews': 'crews' })[url.pathname];
   if (name) {
-    if (request.method === 'GET') return json(response, 200, { [name]: await read(name) });
+    if (request.method === 'GET') {
+      const rows = await read(name);
+      const user = name === 'crews' ? await currentUser(request) : null;
+      return json(response, 200, { [name]: name === 'crews' ? rows.map(crew => publicCrew(crew, user)) : rows });
+    }
     if (request.method !== 'POST') return json(response, 405, { error: 'Use GET or POST.' });
     const input = await body(request);
     const user = await currentUser(request);
@@ -156,13 +198,26 @@ async function handle(request, response) {
       if (!['2 Days', '3 Days', '4 Days', '5 Days'].includes(row.duration)) throw fail('Choose a trip duration.');
       if (!['Budget', 'Moderate', 'Luxury'].includes(row.budget)) throw fail('Choose a budget.');
     } else if (name === 'crews') {
-      Object.assign(row, { name: text(input.name, 3, 80, 'Crew name'), description: text(input.description || '', 0, 1000, 'About the crew'), category: text(input.category, 1, 30, 'Category'), location: text(input.location || '', 0, 120, 'Location') });
+      if (!user) throw fail('Log in to create a crew.', 401);
+      Object.assign(row, {
+        name: text(input.name, 3, 80, 'Crew name'),
+        description: text(input.description, 10, 1000, 'Description'),
+        category: input.category || 'Travel',
+        destination: text(input.destination || input.location, 2, 120, 'Destination'),
+        startDate: validDate(input.startDate, 'start date'),
+        endDate: validDate(input.endDate, 'end date'),
+        memberLimit: input.memberLimit,
+        memberIds: [user.id]
+      });
+      row.location = row.destination;
+      if (row.endDate < row.startDate) throw fail('End date cannot be before start date.');
+      if (!Number.isInteger(row.memberLimit) || row.memberLimit < 2 || row.memberLimit > 50) throw fail('Maximum members must be an integer from 2 to 50.');
       if (!['Travel', 'Food', 'Heritage', 'Nature', 'Photography'].includes(row.category)) throw fail('Choose a crew category.');
     } else {
       Object.assign(row, { gemId: text(input.gemId, 1, 500, 'Gem ID'), text: text(input.text, 1, 1000, 'Comment') });
     }
     await append(name, row);
-    return json(response, 201, { [({gems: 'gem', comments: 'comment', guides: 'guide', crews: 'crew'})[name]]: row });
+    return json(response, 201, { [({gems: 'gem', comments: 'comment', guides: 'guide', crews: 'crew'})[name]]: name === 'crews' ? publicCrew(row, user) : row });
   }
   if (!['GET', 'HEAD'].includes(request.method)) throw fail('Method not allowed.', 405);
   let pathname;

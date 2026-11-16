@@ -343,6 +343,7 @@
     } catch {
       throw new Error("Could not reach Unveil. Open the website through its local server and try again. Your form has been kept.");
     }
+    if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("Open Unveil at http://localhost:3000 after running npm start. Live Server cannot save submissions.");
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "Your submission could not be saved. Please try again.");
     return result;
