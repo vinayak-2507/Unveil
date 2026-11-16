@@ -1,0 +1,423 @@
+.explore-discovery-card.is-filtered-out {
+    display: none !important;
+}
+
+/* Explore map and contrast fixes for the light page surface. */
+.explore-page {
+  min-width: 0;
+  color: #1a2642;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.explore-page .explore-header h2 {
+  color: #1a2642;
+  font-weight: 650;
+}
+
+.explore-page .explore-header p {
+  color: #526078;
+}
+
+.explore-page .explore-eyebrow {
+  color: #9a6500;
+}
+
+.explore-page .section-label {
+  color: #64748b;
+}
+
+.explore-page .explore-section-heading h3,
+.explore-page .explore-map-heading h3 {
+  color: #1a2642;
+  font-weight: 650;
+}
+
+.explore-page .explore-count,
+.explore-page .explore-map-heading span,
+.explore-page .explore-api-status {
+  color: #526078;
+}
+
+.explore-map-section {
+  margin: 0 0 22px;
+}
+
+.explore-map-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.explore-map-heading h3 {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+  line-height: 1.35;
+}
+
+.explore-map-heading span {
+  font-size: 0.875rem;
+}
+
+#explore-map {
+  z-index: 0;
+  width: 100%;
+  height: clamp(280px, 38vw, 430px);
+  border: 1px solid #d8dce3;
+  border-radius: 12px;
+  background: #e8edf2;
+  overflow: hidden;
+}
+
+.map-unavailable {
+  padding: 24px;
+  color: #526078;
+  font-size: 0.95rem;
+}
+
+.explore-api-status:empty {
+  display: none;
+}
+
+.explore-api-status {
+  margin: 8px 2px 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.explore-marker-popup {
+  display: grid;
+  gap: 5px;
+  max-width: 240px;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1a2642;
+}
+
+.explore-marker-popup strong {
+  font-size: 15px;
+}
+
+.explore-marker-popup p {
+  margin: 2px 0 5px;
+  color: #526078;
+}
+
+.explore-marker-popup button {
+  justify-self: start;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: #d9a441;
+  color: #171717;
+  font-weight: 600;
+}
+
+.explore-discovery-card {
+  cursor: pointer;
+}
+
+.explore-discovery-card:focus-visible,
+.gem-card-actions button:focus-visible {
+  outline: 3px solid #d9a441;
+  outline-offset: 3px;
+}
+
+.discovery-image-placeholder {
+  display: grid;
+  min-height: 185px;
+  place-items: center;
+  background: linear-gradient(135deg, #343434, #202020);
+  color: #e8bd5b;
+  font-size: 2rem;
+}
+
+@media (max-width: 560px) {
+  #explore-map {
+    height: 270px;
+    border-radius: 9px;
+  }
+
+  .explore-map-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .explore-map-section {
+    margin-bottom: 18px;
+  }
+}
+
+/* Explore typography: keep the existing dark and gold palette readable. */
+.explore-page {
+  color: #1a2642;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.explore-page .explore-header h2 {
+  color: #1a2642;
+  font-size: clamp(1.65rem, 2.5vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.explore-page .explore-header p {
+  color: #526078;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.explore-page .explore-eyebrow {
+  color: #9a6500;
+}
+
+.explore-page .discovery-category {
+  color: #e8bd5b;
+}
+
+.explore-page .section-label {
+  color: #64748b;
+}
+
+.explore-page .explore-search,
+.explore-page .explore-filters label {
+  font-family: inherit;
+}
+
+.explore-page .explore-search input {
+  font-size: 0.95rem;
+}
+
+.explore-page .explore-search input::placeholder {
+  color: #b5b5b5;
+  opacity: 1;
+}
+
+.explore-page .explore-filters label {
+  color: #dedede;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.explore-page .explore-section-heading h3 {
+  color: #1a2642;
+  font-size: clamp(1.2rem, 1.8vw, 1.4rem);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.explore-page .explore-count {
+  color: #526078;
+  font-size: 0.875rem;
+}
+
+.explore-page .discovery-category {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.explore-page .discovery-content h4 {
+  color: #fff;
+  font-size: clamp(1.05rem, 1.1vw + 0.8rem, 1.25rem);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.explore-page .discovery-content p {
+  color: #c4c4c4;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.explore-page .discovery-meta {
+  color: #bdbdbd;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 560px) {
+  .explore-page .discovery-content h4 {
+    font-size: 1.15rem;
+  }
+
+  .explore-page .discovery-content p {
+    font-size: 0.9rem;
+  }
+}
+
+/* GEM DETAILS POPUP */
+
+.gem-details-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.gem-details-modal.active {
+    display: flex;
+}
+
+.gem-details-box {
+    position: relative;
+    width: 100%;
+    max-width: 550px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: #202020;
+    color: white;
+}
+
+.gem-modal-image {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    display: block;
+}
+
+.gem-modal-content {
+    padding: 24px;
+}
+
+.gem-modal-category {
+    color: #d9a441;
+    font-weight: bold;
+}
+
+.gem-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    font-size: 25px;
+    cursor: pointer;
+    background: white;
+    color: black;
+}
+
+.gem-modal-location {
+    color: #d9a441;
+}
+
+.gem-modal-description {
+    color: #aaa;
+    line-height: 1.7;
+}
+
+/* LIKE AND SAVE BUTTONS */
+
+.gem-card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.gem-card-actions button {
+    padding: 8px 13px;
+    border: 1px solid #555;
+    border-radius: 20px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.gem-card-actions button:hover,
+.gem-card-actions button.active {
+    background: #d9a441;
+    border-color: #d9a441;
+    color: #171717;
+}
+
+/* NO RESULTS */
+
+.explore-no-results {
+    text-align: center;
+    padding: 25px;
+    color: inherit;
+}
+
+/* HIDDEN CARDS */
+
+.explore-discovery-card.is-filtered-out {
+    display: none !important;
+}
+
+/* The shared site uses a light surface. */
+.gem-card-actions button { color: #1a2642; border-color: #cbd5e1; }
+.gem-details-box { background: #fff; color: #1a2642; max-height: 90dvh; overflow-y: auto; }
+.gem-modal-description, .gem-modal-location { color: #526078; }
+.gem-modal-close { color: #1a2642; }
+#explore-map { min-height: 320px; }
+
+/* Explore interactions: keep the discovery area aligned with Unveil's warm palette. */
+.explore-page { color: #1a2642; }
+.explore-search { background: #fff; border: 1px solid #e2d5c4; border-radius: 10px; box-shadow: 0 4px 20px rgba(217,119,6,.06); }
+.explore-search input { color: #1a2642; }
+.explore-filters label { background: #fff; border-color: #e2d5c4; color: #64748b; }
+.explore-filters label:hover { border-color: #d97706; color: #1a2642; }
+#filter-all:checked + label, #filter-heritage:checked + label, #filter-food:checked + label, #filter-nature:checked + label { background: #d97706; border-color: #d97706; color: #fff; }
+.explore-section-heading h3, .explore-map-header h3 { color: #1a2642; }
+.explore-count { color: #64748b; }
+.explore-discovery-card { position: relative; background: #fff; border-color: #e2d5c4; box-shadow: 0 4px 20px rgba(217,119,6,.06); color: #1a2642; cursor: pointer; }
+.explore-discovery-card:hover, .explore-discovery-card:focus-visible { border-color: rgba(217,119,6,.55); box-shadow: 0 8px 28px rgba(217,119,6,.14); outline: none; }
+.discovery-content h4 { color: #1a2642; }
+.discovery-content p { color: #64748b; }
+.discovery-meta { color: #64748b; }
+.discovery-category { color: #d97706; }
+.gem-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.gem-action { min-height: 34px; padding: 6px 10px; border: 1px solid #e2d5c4; border-radius: 7px; background: #fff; color: #64748b; font-size: 12px; transition: .2s ease; }
+.gem-action:hover, .gem-action[aria-pressed="true"] { border-color: #d97706; color: #b45309; background: #fffbeb; }
+.explore-empty { grid-column: 1 / -1; padding: 28px 18px; border: 1px dashed #d6c7b3; border-radius: 12px; color: #64748b; text-align: center; }
+.gem-popup { min-width: 190px; color: #1a2642; }
+.gem-popup h3 { color: #1a2642; }
+.gem-popup p { margin: 5px 0 8px; color: #64748b; font-size: 12px; }
+.gem-popup .popup-details { padding: 6px 10px; border: 0; border-radius: 7px; background: #d97706; color: #fff; font-size: 12px; }
+.gem-details-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 18px; background: rgba(26,38,66,.55); }
+.gem-details { position: relative; width: min(100%, 560px); max-height: min(90vh, 760px); overflow: auto; border-radius: 16px; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
+.gem-details img { width: 100%; height: 260px; object-fit: cover; }
+.gem-details-copy { padding: 22px; }
+.gem-details-copy h2 { margin: 5px 0 8px; color: #1a2642; font-size: 24px; }
+.gem-details-copy p { color: #64748b; font-size: 14px; }
+.gem-details-close { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: #1a2642; font-size: 22px; }
+.gem-details-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; color: #64748b; font-size: 12px; }
+@media (max-width: 560px) { .gem-details img { height: 200px; } .gem-details-copy { padding: 18px; } .gem-details-copy h2 { font-size: 20px; } .explore-map-section { margin-top: 24px; } }
+.explore-panel .explore-page { padding-top: 4px; }
+.saved-gems-section { margin: 18px 0 26px; }
+.saved-gems-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.saved-gems-heading .subheading { margin: 0; }
+.saved-gems-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.saved-gems-empty { grid-column: 1 / -1; padding: 18px; border: 1px dashed #d6c7b3; border-radius: 9px; color: #64748b; font-size: 13px; }
+.saved-gem-card { overflow: hidden; border: 1px solid #e2d5c4; border-radius: 10px; background: #fff; box-shadow: 0 4px 20px rgba(217,119,6,.06); }
+.saved-gem-card > img { width: 100%; height: 150px; object-fit: cover; }
+.saved-gem-copy { padding: 14px; }
+.saved-gem-copy h4 { margin: 0 0 4px; color: #1a2642; font-size: 15px; }
+.saved-gem-copy p { color: #64748b; font-size: 12px; line-height: 1.5; }
+.saved-gem-copy .saved-gem-location { margin-bottom: 6px; color: #9a6b2f; }
+.saved-gem-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 560px) { .saved-gems-grid { grid-template-columns: 1fr; } .saved-gem-card > img { height: 190px; } }
+.map-location-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; }
+.map-setup-notice { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f2c98b; border-radius: 9px; background: #fffbeb; color: #854d0e; font-size: 13px; }
+.map-setup-notice a { color: #92400e; font-weight: 600; text-decoration: underline; }
+.map-setup-notice code { padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,.7); font-size: 12px; }
+.map-location-tools > p { margin: 0; color: #64748b; font-size: 12px; }
+.map-location-tools .nearest-gem-note { flex-basis: 100%; padding: 10px 12px; border-radius: 8px; background: #fffbeb; color: #92400e; }
+.gem-distance { padding: 2px 7px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 10px; white-space: nowrap; }
+.gem-distance[hidden], .nearest-gem-note[hidden] { display: none; }
+.gem-popup-distance { color: #1d4ed8; font-size: 12px; font-weight: 600; }
+@media (max-width: 560px) { .map-location-tools { align-items: flex-start; flex-direction: column; } }
+
+.gem-modal-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
