@@ -1605,6 +1605,118 @@ if (exploreTab) {
         sessionStorage.removeItem("showWelcome");
         window.location.href = "login.html";
     });
+
+(function () {
+  const editButton = document.getElementById("editProfileBtn");
+  const profileForm = document.getElementById("editProfileForm");
+
+  const nameElement = document.getElementById("profileName");
+  const locationElement = document.getElementById("profileLocation");
+  const bioElement = document.getElementById("profileBio");
+  const mainAvatar = document.getElementById("profileMainAvatar");
+
+  const nameInput = document.getElementById("editName");
+  const locationInput = document.getElementById("editLocation");
+  const bioInput = document.getElementById("editBio");
+
+  const imageInput = document.getElementById("profileImageInput");
+  const imagePreview = document.getElementById("profileImagePreview");
+  const successMessage = document.getElementById("profileSuccess");
+
+  if (!editButton || !profileForm) return;
+
+  const STORAGE_KEY = "unveilUserProfile";
+
+  function loadProfile() {
+    const savedProfile = localStorage.getItem(STORAGE_KEY);
+    if (!savedProfile) return;
+
+    try {
+      const profile = JSON.parse(savedProfile);
+
+      nameElement.textContent = profile.name;
+      locationElement.textContent = "⌖ " + profile.location + " • ◷ Joined March 2023";
+      bioElement.textContent = profile.bio;
+
+      if (profile.image) {
+        mainAvatar.src = profile.image;
+      }
+    } catch (error) {
+      console.error("Could not load profile:", error);
+    }
+  }
+
+  editButton.addEventListener("click", function () {
+    nameInput.value = nameElement.textContent;
+    locationInput.value = locationElement.textContent
+      .replace("⌖ ", "")
+      .split(" • ")[0];
+    bioInput.value = bioElement.textContent;
+
+    imagePreview.src = mainAvatar.src;
+    imageInput.value = "";
+    successMessage.textContent = "";
+  });
+
+  imageInput.addEventListener("change", function () {
+    const file = imageInput.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      imageInput.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Please choose an image smaller than 2 MB.");
+      imageInput.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+      imagePreview.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  profileForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const profile = {
+      name: nameInput.value.trim(),
+      location: locationInput.value.trim(),
+      bio: bioInput.value.trim(),
+      image: imagePreview.src
+    };
+
+    if (!profile.name) {
+      alert("Please enter your name.");
+      return;
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+
+      nameElement.textContent = profile.name;
+      locationElement.textContent =
+        "⌖ " + profile.location + " • ◷ Joined March 2023";
+      bioElement.textContent = profile.bio;
+      mainAvatar.src = profile.image;
+
+      successMessage.textContent = "✓ Profile updated successfully!";
+    } catch (error) {
+      alert("Could not save your profile. Please try a smaller image.");
+      console.error("Profile save error:", error);
+    }
+  });
+
+  loadProfile();
+})();
+
 </script>
 </body>
 </html>
