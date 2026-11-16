@@ -1352,3 +1352,10 @@ body.modal-open { overflow: hidden; }
 .saved-gem-copy .saved-gem-location { margin-bottom: 6px; color: #9a6b2f; }
 .saved-gem-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 @media (max-width: 560px) { .saved-gems-grid { grid-template-columns: 1fr; } .saved-gem-card > img { height: 190px; } }
+.map-location-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; }
+.map-location-tools > p { margin: 0; color: #64748b; font-size: 12px; }
+.map-location-tools .nearest-gem-note { flex-basis: 100%; padding: 10px 12px; border-radius: 8px; background: #fffbeb; color: #92400e; }
+.gem-distance { padding: 2px 7px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 10px; white-space: nowrap; }
+.gem-distance[hidden], .nearest-gem-note[hidden] { display: none; }
+.gem-popup-distance { color: #1d4ed8; font-size: 12px; font-weight: 600; }
+@media (max-width: 560px) { .map-location-tools { align-items: flex-start; flex-direction: column; } }

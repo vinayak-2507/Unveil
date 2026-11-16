@@ -7,6 +7,12 @@
   const headerSearch = document.querySelector('.search-wrap input[type="search"]');
   const count = page.querySelector('.explore-count');
   const grid = page.querySelector('.explore-grid');
+  const locationButton = document.getElementById('locate-user');
+  const locationStatus = document.getElementById('location-status');
+  const nearestGemNote = document.getElementById('nearest-gem');
+  let userLocationMarker = null;
+  let currentUserLocation = null;
+  let locationWatchId = null;
   const emptyState = document.createElement('div');
   emptyState.className = 'explore-empty';
   emptyState.textContent = 'No hidden gems match your search. Try another place or category.';
@@ -20,7 +26,9 @@
     const category = ['heritage', 'food', 'nature'].find((name) => card.classList.contains(`${name}-card`)) || 'heritage';
     const image = card.querySelector('img')?.src || '';
     const likes = card.querySelector('.discovery-meta span:last-child')?.textContent.trim() || '';
-    return { id: `explore-${index}`, title, description, location, category, image, likes, card, marker: window.unveilMarkers?.[index] };
+    const distance = document.createElement('span'); distance.className = 'gem-distance'; distance.hidden = true;
+    card.querySelector('.discovery-meta').append(distance);
+    return { id: `explore-${index}`, title, description, location, category, image, likes, card, marker: window.unveilMarkers?.[index], distance, distancePopup: null, distanceMeters: null };
   });
 
   function getState(kind) {
@@ -76,6 +84,80 @@
     document.addEventListener('keydown', onKeydown);
     document.body.append(backdrop); close.focus();
   }
+
+  function formatDistance(meters) {
+    return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
+  }
+
+  function updateDistances() {
+    if (!currentUserLocation) return;
+    gems.forEach((gem) => {
+      if (!gem.marker) return;
+      gem.distanceMeters = currentUserLocation.distanceTo(gem.marker.getLatLng());
+      gem.distance.textContent = `📍 ${formatDistance(gem.distanceMeters)} away`;
+      gem.distance.hidden = false;
+      if (gem.distancePopup) gem.distancePopup.textContent = `${formatDistance(gem.distanceMeters)} away`;
+    });
+
+    const nearest = gems
+      .filter((gem) => gem.marker && gem.card.style.display !== 'none')
+      .sort((a, b) => a.distanceMeters - b.distanceMeters)[0];
+    if (nearest) {
+      nearestGemNote.textContent = `Nearest gem: ${nearest.title} · ${formatDistance(nearest.distanceMeters)} away (straight-line distance).`;
+      nearestGemNote.hidden = false;
+    } else {
+      nearestGemNote.textContent = 'No gems match the current search or category.';
+      nearestGemNote.hidden = false;
+    }
+  }
+
+  function stopLocationWatch(message) {
+    if (locationWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(locationWatchId);
+    locationWatchId = null;
+    locationButton.textContent = '📍 Show my live location';
+    locationButton.setAttribute('aria-pressed', 'false');
+    locationStatus.textContent = message || 'Live location sharing stopped.';
+    if (userLocationMarker && window.unveilMap) window.unveilMap.removeLayer(userLocationMarker);
+    userLocationMarker = null;
+    currentUserLocation = null;
+    gems.forEach((gem) => { gem.distance.hidden = true; gem.distanceMeters = null; });
+    gems.forEach((gem) => { if (gem.distancePopup) gem.distancePopup.textContent = ''; });
+    nearestGemNote.hidden = true;
+  }
+
+  function startLocationWatch() {
+    if (!navigator.geolocation) {
+      locationStatus.textContent = 'Live location is not available in this browser.';
+      return;
+    }
+    locationButton.textContent = 'Stop live location';
+    locationButton.setAttribute('aria-pressed', 'true');
+    locationStatus.textContent = 'Waiting for your location…';
+    locationWatchId = navigator.geolocation.watchPosition((position) => {
+      currentUserLocation = L.latLng(position.coords.latitude, position.coords.longitude);
+      if (!userLocationMarker) {
+        userLocationMarker = L.circleMarker(currentUserLocation, { radius: 9, color: '#2563eb', weight: 3, fillColor: '#60a5fa', fillOpacity: .9 }).addTo(window.unveilMap);
+        userLocationMarker.bindPopup('You are here');
+      } else {
+        userLocationMarker.setLatLng(currentUserLocation);
+      }
+      window.unveilMap.setView(currentUserLocation, Math.max(window.unveilMap.getZoom(), 8));
+      locationStatus.textContent = `Live location on · accuracy about ${Math.round(position.coords.accuracy)} m.`;
+      updateDistances();
+    }, (error) => {
+      const message = error.code === error.PERMISSION_DENIED
+        ? 'Location access was denied. Allow it in your browser if you want to find nearby gems.'
+        : error.code === error.POSITION_UNAVAILABLE
+          ? 'Your location is temporarily unavailable. Try again in a moment.'
+          : 'Location took too long to load. Try again.';
+      stopLocationWatch(message);
+    }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+  }
+
+  locationButton?.addEventListener('click', () => {
+    if (locationWatchId !== null) stopLocationWatch();
+    else startLocationWatch();
+  });
 
   function renderSavedGems() {
     const list = document.getElementById('savedGemsList');
@@ -148,6 +230,7 @@
     });
     count.textContent = `${visible} ${visible === 1 ? 'discovery' : 'discoveries'}`;
     emptyState.hidden = visible !== 0;
+    if (currentUserLocation) updateDistances();
   }
   filters.forEach((filter) => filter.addEventListener('change', updateResults));
   exploreSearch?.addEventListener('input', () => { if (headerSearch && headerSearch.value !== exploreSearch.value) headerSearch.value = exploreSearch.value; updateResults(); });
@@ -158,8 +241,10 @@
     const popup = document.createElement('div'); popup.className = 'gem-popup';
     const title = document.createElement('h3'); title.textContent = gem.title;
     const location = document.createElement('p'); location.textContent = `📍 ${gem.location} · ${gem.category}`;
+    const distance = document.createElement('p'); distance.className = 'gem-popup-distance';
+    gem.distancePopup = distance;
     const button = document.createElement('button'); button.type = 'button'; button.className = 'popup-details'; button.textContent = 'View place details'; button.addEventListener('click', () => showDetails(gem));
-    popup.append(title, location, button); gem.marker.bindPopup(popup);
+    popup.append(title, location, distance, button); gem.marker.bindPopup(popup);
   });
   updateResults();
 })();
