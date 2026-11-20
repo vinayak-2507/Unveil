@@ -1,11 +1,22 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
+const cors = require("cors");
 const db = require("./database");
+const connectMongoDB = require("./mongo");
+const gemRoutes = require("./routes/gem.routes");
+const jsonRoutes = require("./routes/json.routes");
 
 const app = express();
 const PORT = 3000;
-
+app.use(cors({
+    origin: "http://127.0.0.1:5500"
+}));
 app.use(express.json());
+
+app.use("/api/gems", gemRoutes);
+
+app.use("/api/json-gems", jsonRoutes);
+
 app.use(express.static(__dirname));
 // Test route
 app.get("/", (req, res) => {
@@ -16,6 +27,7 @@ app.get("/", (req, res) => {
 app.post("/register", async (req, res) => {
     try {
         const { fullName, email, password } = req.body;
+        
 
         if (!fullName || !email || !password) {
             return res.status(400).json({
@@ -107,6 +119,9 @@ app.post("/login", async (req, res) => {
         });
     }
 });
+
+connectMongoDB();
+
 app.listen(PORT, () => {
     console.log(`Unveil server running at http://localhost:${PORT}`);
 });
