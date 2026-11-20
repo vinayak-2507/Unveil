@@ -2,3 +2,8 @@ node_modules/
 data/*.tmp
 .DS_Store
 data/users.json
+
+.env
+.env.*
+!.env.example
+.local/

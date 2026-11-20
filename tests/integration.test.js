@@ -1,3 +1,4 @@
+process.env.UNVEIL_GEM_STORE = 'json';
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');

@@ -1,10 +1,14 @@
+# Third-evaluation update — Loading and Discover
+
+The current work branch adds Express, real local MongoDB CRUD for published Gems, private JSON drafts and external destination weather. Run `npm ci` once, then `npm start`. The first start downloads MongoDB; later starts reuse the local database. See [THIRD-EVALUATION.md](THIRD-EVALUATION.md) for setup, route details, preservation rules and the demonstration. The earlier group-integration notes below describe the second-evaluation baseline; published Gems now use MongoDB instead of JSON.
+
 # Unveil
 
 Unveil is a multi-page travel discovery project with a shared local Node.js server.
 
 ## Run
 
-Use Node.js 20 or newer. Run `npm start` in the project folder, then open http://localhost:3000. No dependency installation is needed. HTML files must be served by this server for form submissions and account sessions to work.
+Use Node.js 20 or newer. Run `npm start` in the project folder, then open http://localhost:3000. Install dependencies with `npm ci` before the first start. HTML files must be served by this server for form submissions and account sessions to work.
 
 If port 3000 is occupied, stop the previous preview or run `PORT=3002 npm start` and open http://localhost:3002. For browser testing without changing your project data, set `UNVEIL_DATA_DIR` to a separate folder.
 

@@ -1,4 +1,8 @@
+require('dotenv').config({quiet:true});
+const express = require('express');
 const http = require('node:http');
+const gemDatabase = require('./lib/gems');
+const mongoEnabled = process.env.UNVEIL_GEM_STORE !== 'json';
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID, randomBytes, scrypt: scryptCallback, timingSafeEqual } = require('node:crypto');
@@ -12,6 +16,7 @@ const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript
 let queue = Promise.resolve();
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
 async function read(name) {
+  if (name === 'gems' && mongoEnabled) return gemDatabase.list();
   try {
     const rows = JSON.parse(await fs.readFile(path.join(DATA, name + '.json'), 'utf8'));
     if (!Array.isArray(rows)) throw Error('Invalid data');
@@ -33,6 +38,7 @@ async function write(name, rows) {
   await fs.rename(target + ".tmp", target);
 }
 function append(name, row) {
+  if (name === 'gems' && mongoEnabled) return gemDatabase.insert(row);
   return transaction(async () => {
     const rows = await read(name);
     rows.push(row);
@@ -42,6 +48,10 @@ function append(name, row) {
 }
 
 async function body(request) {
+  if (request.body !== undefined) {
+    if (!request.body || typeof request.body !== 'object' || Array.isArray(request.body)) throw fail('Send a form object.');
+    return request.body;
+  }
   const chunks = [];
   let size = 0;
   for await (const chunk of request) {
@@ -155,6 +165,26 @@ async function crewMembership(request, response, id) {
   });
   return json(response, 200, { crew: result });
 }
+function gemFields(input) {
+  const row = {};
+      Object.assign(row, {
+        title: text(input.title, 3, 80, 'Title'), location: text(input.location, 2, 120, 'Location'),
+        description: text(input.description, 20, 1000, 'Description'), category: input.category, image: input.image ?? null
+      });
+      if (!categories.has(row.category)) throw fail('Select a valid category.');
+      if (row.image !== null) {
+        if (typeof row.image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(row.image)) throw fail('Choose a JPG, PNG, or WEBP image.');
+        if (Buffer.from(row.image.split(',')[1], 'base64').length > 5 * 1024 * 1024) throw fail('Image must be 5 MB or smaller.');
+      }
+      for (const [key, min, max] of [['latitude', -90, 90], ['longitude', -180, 180]]) {
+        const value = input[key];
+        if (value === undefined || value === null || value === '') row[key] = null;
+        else if (!Number.isFinite(Number(value)) || Number(value) < min || Number(value) > max) throw fail('Enter valid map coordinates.');
+        else row[key] = Number(value);
+      }
+
+  return row;
+}
 async function handle(request, response) {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'POST' && request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) throw fail('Open the form on the Unveil website.', 403);
@@ -177,21 +207,8 @@ async function handle(request, response) {
     const user = await currentUser(request);
     const row = { id: randomUUID(), createdAt: new Date().toISOString(), authorId: user?.id || null, author: user?.name || 'Traveler' };
     if (name === 'gems') {
-      Object.assign(row, {
-        title: text(input.title, 3, 80, 'Title'), location: text(input.location, 2, 120, 'Location'),
-        description: text(input.description, 20, 1000, 'Description'), category: input.category, image: input.image ?? null
-      });
-      if (!categories.has(row.category)) throw fail('Select a valid category.');
-      if (row.image !== null) {
-        if (typeof row.image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(row.image)) throw fail('Choose a JPG, PNG, or WEBP image.');
-        if (Buffer.from(row.image.split(',')[1], 'base64').length > 5 * 1024 * 1024) throw fail('Image must be 5 MB or smaller.');
-      }
-      for (const [key, min, max] of [['latitude', -90, 90], ['longitude', -180, 180]]) {
-        const value = input[key];
-        if (value === undefined || value === null || value === '') row[key] = null;
-        else if (!Number.isFinite(Number(value)) || Number(value) < min || Number(value) > max) throw fail('Enter valid map coordinates.');
-        else row[key] = Number(value);
-      }
+      if (mongoEnabled && !user) throw fail('Log in to share a Gem.', 401);
+      Object.assign(row, gemFields(input));
     } else if (name === 'guides') {
       Object.assign(row, { title: text(input.title, 3, 80, 'Guide title'), destination: text(input.destination, 2, 120, 'Destination'), description: text(input.description, 20, 1000, 'Description'), duration: text(input.duration, 1, 30, 'Duration'), category: input.category, budget: input.budget, tags: text(input.tags || '', 0, 120, 'Tags'), type: input.type || 'Personal Guide' });
       if (!['Food', 'Culture', 'Nature', 'Heritage', 'Architecture', 'Shopping', 'Adventure'].includes(row.category)) throw fail('Choose a guide category.');
@@ -232,10 +249,73 @@ async function handle(request, response) {
   response.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
   response.end(request.method === 'HEAD' ? undefined : content);
 }
-const server = http.createServer((request, response) => {
-  handle(request, response).catch(error => {
-    json(response, error.status || 500, { error: error.status ? error.message : 'Could not save your submission. Please try again.' });
-  });
+const app = express();
+app.disable('x-powered-by');
+app.use((req,res,next) => {
+  if (['POST','PUT','DELETE','PATCH'].includes(req.method) && req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) return json(res,403,{error:'Open the form on the Unveil website.'});
+  next();
 });
-if (require.main === module) server.listen(Number(process.env.PORT) || 3000, '127.0.0.1', () => console.log('Unveil: http://localhost:' + server.address().port));
-module.exports = { server };
+app.use(express.json({limit:'8mb'}));
+const route = fn => async (req,res,next) => {try {await fn(req,res);}catch(error){next(error);}};
+app.get('/api/gems/:id',route(async(req,res)=>{const gem=await gemDatabase.find(req.params.id);if(!gem)throw fail('Gem not found.',404);json(res,200,{gem});}));
+app.put('/api/gems/:id',route(async(req,res)=>{
+  const user=await currentUser(req);if(!user)throw fail('Log in to edit a Gem.',401);
+  const fields=gemFields(await body(req));
+  const existing=await gemDatabase.find(req.params.id);if(!existing)throw fail('Gem not found.',404);if(existing.authorId!==user.id)throw fail('You can only edit your own Gems.',403);
+  const gem=await gemDatabase.update(existing.id,user.id,{...fields,updatedAt:new Date().toISOString()});
+  if(!gem)throw fail('Gem not found.',404);json(res,200,{gem});
+}));
+app.delete('/api/gems/:id',route(async(req,res)=>{
+  const user=await currentUser(req);if(!user)throw fail('Log in to delete a Gem.',401);
+  const existing=await gemDatabase.find(req.params.id);if(!existing)throw fail('Gem not found.',404);if(existing.authorId!==user.id)throw fail('You can only delete your own Gems.',403);
+  if(!await gemDatabase.remove(existing.id,user.id))throw fail('Gem not found.',404);
+  json(res,200,{deleted:true,id:existing.id});
+}));
+app.get('/api/discover/drafts',route(async(req,res)=>{
+  const user=await currentUser(req);if(!user)throw fail('Log in to load your drafts.',401);
+  json(res,200,{drafts:(await read('discover-drafts')).filter(row=>row.authorId===user.id)});
+}));
+app.post('/api/discover/drafts',route(async(req,res)=>{
+  const user=await currentUser(req);if(!user)throw fail('Log in to save a draft.',401);
+  const input=await body(req);
+  const row={id:randomUUID(),authorId:user.id,createdAt:new Date().toISOString()};
+  for(const [key,max] of [['title',80],['location',120],['description',1000],['category',80]])row[key]=text(input[key]||'',0,max,key);
+  if(!row.title&&!row.location&&!row.description)throw fail('Enter some details before saving a draft.');
+  if(row.category&&!categories.has(row.category))throw fail('Choose a valid category.');
+  await append('discover-drafts',row);json(res,201,{draft:row});
+}));
+const weatherCache=new Map();
+app.get('/api/discover/weather',route(async(req,res)=>{
+  const city=text(req.query.city,2,120,'City');const key=city.toLowerCase();const cached=weatherCache.get(key);
+  if(cached&&cached.until>Date.now())return json(res,200,cached.value);
+  try {
+    const url=new URL('https://geocoding-api.open-meteo.com/v1/search');url.search=new URLSearchParams({name:city,count:'1',language:'en',format:'json'});
+    const geo=await fetch(url,{signal:AbortSignal.timeout(8000)});if(!geo.ok)throw Error();
+    const place=(await geo.json()).results?.[0];if(!place)throw fail('No weather location found. Try a city name.',404);
+    const forecast=new URL('https://api.open-meteo.com/v1/forecast');forecast.search=new URLSearchParams({latitude:String(place.latitude),longitude:String(place.longitude),current:'temperature_2m,weather_code,wind_speed_10m',timezone:'auto'});
+    const response=await fetch(forecast,{signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error();const data=await response.json();
+    if(!Number.isFinite(data.current?.temperature_2m))throw Error();
+    const value={place:place.name,country:place.country,current:data.current,units:data.current_units,timezone:data.timezone,source:'Open-Meteo'};
+    if(weatherCache.size>=100)weatherCache.delete(weatherCache.keys().next().value);weatherCache.set(key,{until:Date.now()+600000,value});json(res,200,value);
+  }catch(error){if(error.status)throw error;throw fail('Weather is temporarily unavailable. Your Gems are still available.',502);}
+}));
+for (const path of ['/api/gems','/api/comments','/api/guides','/api/crews']) app.route(path).get(route(handle)).post(route(handle));
+app.get('/api/session',route(handle));
+for (const path of ['/api/register','/api/login','/api/logout','/api/profile']) app.post(path,route(handle));
+app.use(route(handle));
+app.use((error,req,res,next)=>{
+  if(res.headersSent)return next(error);
+  const status=error.type==='entity.too.large'?413:error instanceof SyntaxError?400:error.status||500;
+  json(res,status,{error:error instanceof SyntaxError?'Send valid JSON.':error.type==='entity.too.large'?'Submission is too large.':error.status?error.message:'The request could not be completed. Try again.'});
+});
+const server=http.createServer(app);
+async function initialize() {
+  if(!mongoEnabled)return;
+  // Import existing published JSON records without modifying the original file or replacing MongoDB records.
+  let rows=[];
+  try {rows=JSON.parse(await fs.readFile(path.join(DATA,'gems.json'),'utf8'));if(!Array.isArray(rows))throw Error();}catch(error){if(error.code!=='ENOENT')throw fail('Existing Gems JSON needs repair before migration; it has been preserved.',500);}
+  for(const row of rows)if(!row||typeof row.id!=='string'||!row.id)throw fail('Existing Gem records need repair before migration.',500);
+  await gemDatabase.import(rows);
+}
+if(require.main===module)initialize().then(()=>server.listen(Number(process.env.PORT)||3000,'127.0.0.1',()=>console.log('Unveil Express: http://localhost:'+server.address().port))).catch(error=>{console.error(error.message);process.exit(1);});
+module.exports={server,app,initialize};

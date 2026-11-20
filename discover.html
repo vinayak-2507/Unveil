@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unveil — Discover Hidden Gems</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assets/css/discover-third.css">
 </head>
 <body class="page-discover">
 <header class="site-header">
@@ -45,8 +46,15 @@
 
     <section class="content">
       <div class="page-heading"><h1><span>Discover</span><em> Hidden Gems</em></h1><div class="heading-actions"><button type="button" class="primary js-open-modal" data-modal="gem-modal">+ Create Gem</button></div></div>
+
       <p id="discover-save-status" role="status" hidden></p>
       <nav class="tabs" aria-label="Main navigation"><a href="discover.html" aria-current="page">🔭 <span>Discover</span></a><a href="explore.html">🌐 <span>Explore</span></a><a href="guides.html">➜ <span>Guides</span></a><a href="profile.html">○ <span>Profile</span></a><a href="leaderboard.html">🏆 <span>Leaderboard</span></a><a href="crew.html">👥 <span>Crews</span></a></nav>
+      <section class="section-card discover-tools">
+        <h2>Plan your next discovery</h2>
+        <form id="discover-weather-form"><label for="weather-city">Weather at your destination</label><div class="discover-tool-actions"><input id="weather-city" minlength="2" maxlength="120" placeholder="Enter a city, e.g. Delhi" required><button type="submit" class="secondary">Check Weather</button></div></form>
+        <p id="weather-result" role="status"></p><p class="muted small"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather by Open-Meteo</a> · City searches are sent to the weather provider.</p>
+        <div class="discover-tool-actions"><h3>Your saved drafts</h3><button type="button" id="refresh-drafts" class="secondary">Load Drafts</button></div><p id="draft-status" role="status">Save an unfinished Gem from the Create Gem form.</p><div id="discover-drafts"></div>
+      </section>
 
 <section class="tab-panel feed-panel">
         <div class="feed-intro">
@@ -748,8 +756,10 @@
 
       <div class="modal-actions">
         <button type="button" class="secondary modal-cancel">Cancel</button>
+        <button type="button" class="secondary" id="save-gem-draft">Save Draft</button>
         <button type="submit" class="primary">Share Gem</button>
       </div>
+      <p id="draft-save-status" role="status">Drafts save text details. Add your image when publishing.</p>
       <p class="form-success" id="gem-form-success" role="status" aria-live="polite" style="display: none;">Your hidden gem has been shared successfully.</p>
       <p id="gem-form-error" role="alert" aria-live="assertive" style="display: none; margin: 0; color: #b91c1c; font-size: 13px;"></p>
     </form>
@@ -795,7 +805,9 @@
   </section>
 </div>
 
+<div class="modal-overlay" id="delete-gem-modal" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-gem-title"><h2 id="delete-gem-title">Delete your Gem?</h2><p id="delete-gem-message"></p><p id="delete-gem-status" role="alert"></p><div class="modal-actions"><button class="secondary modal-cancel" type="button">Keep Gem</button><button id="confirm-delete-gem" class="primary" type="button">Delete Permanently</button></div></section></div>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/discover-tools.js" defer></script>
 </body>
 </html>

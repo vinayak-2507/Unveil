@@ -7,6 +7,7 @@
     if (!modal) return;
 
     if (id === "gem-modal") {
+      document.getElementById("gem-form")?.reset();
       const successMessage = document.getElementById("gem-form-success");
       const errorMessage = document.getElementById("gem-form-error");
       if (successMessage) {
@@ -331,11 +332,12 @@
   }
 
   let serverGems = [];
-  async function api(url, payload) {
+  let pendingDeleteGem = null;
+  async function api(url, payload, method = payload === undefined ? "GET" : "POST") {
     let response;
     try {
       response = await fetch(url, {
-        method: payload === undefined ? "GET" : "POST",
+        method,
         headers: { "Content-Type": "application/json" },
         ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
         signal: AbortSignal.timeout(15000)
@@ -497,6 +499,13 @@
     share.textContent = "↗";
     footer.append(engagement, share);
 
+    if (window.Unveil?.user?.id === gem.authorId && serverGems.some(row => row.id === gem.id)) {
+      const manage = document.createElement('div'); manage.className = 'gem-manage';
+      for (const [label, action] of [['Edit Gem', () => window.Unveil.editGem(gem)], ['Delete Gem', () => {
+        pendingDeleteGem = gem; document.getElementById('delete-gem-message').textContent = `Delete “${gem.title}”? This permanently removes your published Gem.`; openModal('delete-gem-modal');
+      }]]) { const button = document.createElement('button'); button.type='button'; button.className='secondary';button.textContent=label;button.addEventListener('click',action);manage.append(button); }
+      body.append(manage);
+    }
     card.append(header, body, footer);
     return card;
   }
@@ -704,6 +713,8 @@
     let selectedImage = null;
     let imageErrorMessage = "";
     let isSubmitting = false;
+    let editingGem = null;
+    let existingImage = null;
 
     function showSubmissionError(message) {
       submissionError.textContent = message;
@@ -746,6 +757,7 @@
     }
 
     function clearSelectedImage() {
+      existingImage = null;
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
         previewUrl = null;
@@ -866,7 +878,17 @@
       return message;
     }
 
+    window.Unveil.editGem = gem => {
+      openModal('gem-modal'); editingGem = gem; existingImage = gem.image;
+      for (const name of Object.keys(fields)) fields[name].input.value = gem[name] || '';
+      document.getElementById('gem-modal-title').textContent='Edit your Gem';submitButton.textContent='Save Changes';
+      if (existingImage) {imagePreview.src=existingImage;imagePreviewContainer.hidden=false;}
+    };
+    window.Unveil.restoreGemDraft = draft => {
+      openModal('gem-modal');for (const name of Object.keys(fields)) fields[name].input.value=draft[name]||'';
+    };
     gemForm.addEventListener("reset", () => {
+      editingGem=null;document.getElementById('gem-modal-title').textContent='Share a Hidden Gem';submitButton.textContent='Share Gem';
       clearSelectedImage();
       Object.values(fields).forEach(({ input, error }) => {
         error.textContent = "";
@@ -915,25 +937,27 @@
       submitButton.disabled = true;
       try {
 
-        const imageData = selectedImage ? await readImageAsDataUrl(selectedImage) : null;
+        const imageData = selectedImage ? await readImageAsDataUrl(selectedImage) : existingImage;
         const gem = {
           title: fields.title.input.value.trim(),
           location: fields.location.input.value.trim(),
           category: fields.category.input.value,
           description: fields.description.input.value.trim(),
           image: imageData,
-          latitude: gemForm.elements.namedItem("latitude")?.value || null,
-          longitude: gemForm.elements.namedItem("longitude")?.value || null,
+          latitude: gemForm.elements.namedItem("latitude")?.value || (editingGem?.latitude ?? null),
+          longitude: gemForm.elements.namedItem("longitude")?.value || (editingGem?.longitude ?? null),
           createdAt: new Date().toISOString()
         };
-        const saved = await api("/api/gems", gem);
-        serverGems.push(saved.gem);
+        const wasEditing = Boolean(editingGem);
+        const saved = await api(editingGem ? `/api/gems/${editingGem.id}` : '/api/gems', gem, editingGem ? 'PUT' : 'POST');
+        if (editingGem) serverGems = serverGems.map(row => row.id===editingGem.id ? saved.gem : row);
+        else serverGems.push(saved.gem);
         window.dispatchEvent(new CustomEvent("unveil:gem-saved", { detail: saved.gem }));
         renderSavedGems();
         gemForm.reset();
 
         if (successMessage) {
-          successMessage.textContent = "Your hidden gem has been shared successfully.";
+          successMessage.textContent = wasEditing ? "Your Gem has been updated." : "Your hidden gem has been shared successfully.";
           successMessage.style.display = "block";
           successMessage.classList.add("show");
         }
@@ -956,6 +980,16 @@
     });
   }
 
+  document.getElementById('confirm-delete-gem')?.addEventListener('click', async event => {
+    if (!pendingDeleteGem) return;const gem=pendingDeleteGem;const button=event.currentTarget;button.disabled=true;
+    const status=document.getElementById('delete-gem-status');status.textContent='';
+    try {
+      await api(`/api/gems/${gem.id}`,undefined,'DELETE');serverGems=serverGems.filter(row=>row.id!==gem.id);
+      try {const old=JSON.parse(localStorage.getItem('unveil_gems')||'[]');if(Array.isArray(old))localStorage.setItem('unveil_gems',JSON.stringify(old.filter(row=>row.id!==gem.id)));}catch{}
+      renderSavedGems();closeModal(document.getElementById('delete-gem-modal'));pendingDeleteGem=null;window.Unveil.notice('Your Gem was deleted.');
+    }catch(error){status.textContent=error.message;}finally{button.disabled=false;}
+  });
+  window.Unveil?.ready.then(()=>renderSavedGems());
   renderSavedGems();
   void loadServerData();
 
