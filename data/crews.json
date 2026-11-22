@@ -1,0 +1,129 @@
+[
+  {
+    "id": "1795366233746",
+    "name": "jaja",
+    "destination": "lucknow",
+    "description": "abandoned places",
+    "startDate": "2026-12-04",
+    "endDate": "2026-12-05",
+    "memberLimit": 12,
+    "members": [
+      {
+        "id": "demo_4rxz1nu",
+        "name": "Solo Explorer",
+        "joinedAt": "2026-11-22T16:50:33.739Z"
+      }
+    ],
+    "createdAt": "2026-11-22T16:50:33.746Z"
+  },
+  {
+    "id": "1795365767093",
+    "name": "preksha",
+    "destination": "manali",
+    "description": "hidden places visit",
+    "startDate": "2027-11-07",
+    "endDate": "2027-11-11",
+    "memberLimit": 6,
+    "members": [
+      {
+        "id": "demo_4rxz1nu",
+        "name": "Solo Explorer",
+        "joinedAt": "2026-11-22T16:42:47.087Z"
+      }
+    ],
+    "createdAt": "2026-11-22T16:42:47.093Z"
+  },
+  {
+    "id": "1795362776619",
+    "name": "Meghalaya Living Root Bridges",
+    "destination": "Cherrapunji, Meghalaya",
+    "description": "Hike down to the Double Decker Root Bridge and swim in turquoise natural pools.",
+    "startDate": "2026-12-18",
+    "endDate": "2026-12-24",
+    "memberLimit": 3,
+    "members": [
+      {
+        "id": "test_explorer_beta",
+        "name": "Explorer Beta",
+        "joinedAt": "2026-11-22T15:52:56.634Z"
+      },
+      {
+        "id": "test_explorer_gamma",
+        "name": "Explorer Gamma",
+        "joinedAt": "2026-11-22T15:52:56.637Z"
+      },
+      {
+        "id": "demo_4rxz1nu",
+        "name": "Solo Explorer",
+        "joinedAt": "2026-11-22T16:45:02.127Z"
+      }
+    ],
+    "createdAt": "2026-11-22T15:52:56.619Z"
+  },
+  {
+    "id": "1732300000001",
+    "name": "Spiti Valley High-Altitude Trek",
+    "destination": "Spiti Valley, Himachal Pradesh",
+    "description": "Exploring remote monasteries, ancient villages of Kaza & Langza, and camping under the clearest Milky Way skies.",
+    "startDate": "2026-12-10",
+    "endDate": "2026-12-18",
+    "memberLimit": 8,
+    "members": [
+      {
+        "id": "demo_aarav",
+        "name": "Aarav Sharma",
+        "joinedAt": "2026-11-20T10:00:00.000Z"
+      },
+      {
+        "id": "demo_meera",
+        "name": "Meera Patel",
+        "joinedAt": "2026-11-20T11:00:00.000Z"
+      },
+      {
+        "id": "demo_rohan",
+        "name": "Rohan Sen",
+        "joinedAt": "2026-11-20T14:30:00.000Z"
+      }
+    ],
+    "createdAt": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "1732300000002",
+    "name": "Hampi Heritage & Boulder Trail",
+    "destination": "Hampi, Karnataka",
+    "description": "Cycling through the Vijayanagara ruins, cliff jumping at Sanapur lake, and catching sunsets from Matanga Hill.",
+    "startDate": "2026-12-24",
+    "endDate": "2026-12-28",
+    "memberLimit": 6,
+    "members": [
+      {
+        "id": "demo_ananya",
+        "name": "Ananya Roy",
+        "joinedAt": "2026-11-21T11:30:00.000Z"
+      },
+      {
+        "id": "demo_devansh",
+        "name": "Devansh Gupta",
+        "joinedAt": "2026-11-21T12:00:00.000Z"
+      }
+    ],
+    "createdAt": "2026-11-21T11:30:00.000Z"
+  },
+  {
+    "id": "1732300000003",
+    "name": "Gokarna Hidden Beach Crawl",
+    "destination": "Gokarna, Karnataka",
+    "description": "Trekking across Paradise Beach, Half Moon Beach, and Kudle Beach with acoustic jam sessions and local coastal cuisine.",
+    "startDate": "2027-01-05",
+    "endDate": "2027-01-10",
+    "memberLimit": 5,
+    "members": [
+      {
+        "id": "demo_pooja",
+        "name": "Pooja V.",
+        "joinedAt": "2026-11-22T09:15:00.000Z"
+      }
+    ],
+    "createdAt": "2026-11-22T09:15:00.000Z"
+  }
+]

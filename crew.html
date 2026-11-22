@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Crews | Unveil — Discover Hidden Gems</title>
+  <!-- Global Unveil Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Crew Page Stylesheet -->
+  <link rel="stylesheet" href="crew.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" title="Back to Discover">
+        <span class="brand-logo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" stroke="#d97706" fill="#fffbeb"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#f59e0b" stroke="#d97706"></polygon>
+          </svg>
+        </span>
+        <span class="brand-text">Unveil</span>
+      </a>
+
+      <nav class="crew-nav" aria-label="Page Navigation">
+        <a href="index.html" class="nav-tab">🔭 Discover Gems</a>
+        <a href="crew.html" class="nav-tab active">👥 Travel Crews</a>
+        <a href="index.html" class="nav-tab">🧭 Guides</a>
+        <a href="index.html" class="nav-tab">🏆 Leaderboard</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Current Explorer Identity Pill (Single-user demonstration model) -->
+        <div id="currentUserPill" class="current-user-pill" title="Your explorer identity for crew membership">
+          <span class="user-pill-icon">👤</span>
+          <span id="currentUserNameDisplay" class="user-pill-name">Explorer</span>
+          <button type="button" id="switchUserBtn" class="switch-persona-btn" title="Switch demo user persona">Switch</button>
+        </div>
+        <a href="login.html" id="headerAuthLink" class="secondary header-btn">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="container crew-page-container">
+
+    <!-- Hero / Intro Banner -->
+    <section class="crew-hero-banner">
+      <div class="hero-text-wrap">
+        <div class="hero-badge">✦ Group Exploration</div>
+        <h1>Travel Crews & Expeditions</h1>
+        <p>Unveil connects solo travellers into small, authentic groups. Create your own crew or join fellow explorers to discover India's hidden gems together.</p>
+      </div>
+
+      <!-- Quick Metrics Strip -->
+      <div class="crew-stats-strip">
+        <div class="stat-box">
+          <strong id="statActiveCrews">0</strong>
+          <span>Active Crews</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-box">
+          <strong id="statTotalMembers">0</strong>
+          <span>Explorers Joined</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-box">
+          <strong id="statOpenSpots">0</strong>
+          <span>Open Spots</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Layout -->
+    <div class="crew-main-layout">
+
+      <!-- LEFT COLUMN: Create a Crew Form -->
+      <aside class="crew-form-sidebar">
+        <div class="section-card ethnic-card form-card">
+          <div class="form-card-head">
+            <div class="form-title-row">
+              <span class="form-icon">🎒</span>
+              <h2>Create a Crew</h2>
+            </div>
+            <p>Start a new group expedition and invite explorers to join you.</p>
+          </div>
+
+          <!-- Alert Messages for Form -->
+          <div id="formAlert" class="form-alert" role="alert" style="display: none;"></div>
+
+          <form id="createCrewForm" novalidate>
+            <!-- 1. Crew Name -->
+            <div class="input-field">
+              <label for="crewName">
+                Crew Name <span class="req">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="crewName" 
+                name="name" 
+                placeholder="e.g. Spiti Valley Backpackers" 
+                required 
+                maxlength="80"
+              >
+              <small class="field-hint">Give your crew an inspiring, distinctive title.</small>
+            </div>
+
+            <!-- 2. Destination -->
+            <div class="input-field">
+              <label for="destination">
+                Destination <span class="req">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="destination" 
+                name="destination" 
+                placeholder="e.g. Hampi, Karnataka" 
+                required 
+                maxlength="100"
+              >
+              <small class="field-hint">Where is your crew heading to explore?</small>
+            </div>
+
+            <!-- 3. Description -->
+            <div class="input-field">
+              <label for="description">
+                Description <span class="req">*</span>
+              </label>
+              <textarea 
+                id="description" 
+                name="description" 
+                rows="4" 
+                placeholder="Describe your itinerary, group vibes, camping or trekking style, and what you plan to discover..." 
+                required
+              ></textarea>
+              <small class="field-hint">Minimum 5 characters. Be clear and welcoming.</small>
+            </div>
+
+            <!-- 4 & 5. Start Date & End Date -->
+            <div class="date-grid">
+              <div class="input-field">
+                <label for="startDate">
+                  Start Date <span class="req">*</span>
+                </label>
+                <input 
+                  type="date" 
+                  id="startDate" 
+                  name="startDate" 
+                  required
+                >
+              </div>
+
+              <div class="input-field">
+                <label for="endDate">
+                  End Date <span class="req">*</span>
+                </label>
+                <input 
+                  type="date" 
+                  id="endDate" 
+                  name="endDate" 
+                  required
+                >
+              </div>
+            </div>
+            <small class="field-hint dates-hint">Trip duration must be valid (End Date on or after Start Date).</small>
+
+            <!-- 6. Maximum Member Limit -->
+            <div class="input-field">
+              <label for="memberLimit">
+                Maximum Members <span class="req">*</span>
+              </label>
+              <input 
+                type="number" 
+                id="memberLimit" 
+                name="memberLimit" 
+                min="2" 
+                max="50" 
+                value="6" 
+                required
+              >
+              <small class="field-hint">Small groups (2–12 explorers) ensure authentic travel.</small>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-buttons-row">
+              <button type="submit" id="submitCrewBtn" class="primary form-submit-btn">
+                <span>+ Create Crew</span>
+              </button>
+              <button type="button" id="resetCrewFormBtn" class="secondary form-reset-btn">
+                Reset
+              </button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: Available Crews Section -->
+      <section class="available-crews-section">
+        <div class="section-card ethnic-card available-card">
+
+          <!-- Section Toolbar -->
+          <div class="available-header">
+            <div class="available-title-wrap">
+              <h2>🌟 Available Travel Crews</h2>
+              <p>Browse trips created by the community. Join a crew to lock in your spot!</p>
+            </div>
+
+            <!-- Filter and Search Controls -->
+            <div class="crews-toolbar">
+              <div class="search-input-wrap">
+                <span class="search-icon-symbol">🔍</span>
+                <input 
+                  type="text" 
+                  id="crewSearchInput" 
+                  placeholder="Filter by crew name or destination..." 
+                  aria-label="Filter travel crews"
+                >
+              </div>
+
+              <div class="filter-pills" role="tablist">
+                <button type="button" class="filter-pill active" data-filter="all">All Crews</button>
+                <button type="button" class="filter-pill" data-filter="open">Open Spots</button>
+                <button type="button" class="filter-pill" data-filter="joined">My Crews</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Crews Cards Grid -->
+          <div id="crewsGrid" class="crews-grid" aria-live="polite">
+            <!-- Populated dynamically via crew.js -->
+            <div class="crews-loading-state">
+              <div class="spinner"></div>
+              <p>Fetching available crews from server...</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification Popup -->
+  <div id="crewToast" class="crew-toast" role="status" aria-live="polite" style="display: none;">
+    <span id="toastIcon" class="toast-icon">✓</span>
+    <span id="toastMessage" class="toast-message">Action completed</span>
+  </div>
+
+  <!-- Persona Switcher Modal (For College Demonstration) -->
+  <div id="personaModal" class="persona-modal-overlay" aria-hidden="true" style="display: none;">
+    <div class="persona-modal-card">
+      <div class="persona-modal-head">
+        <h3>👤 Demo User Persona</h3>
+        <p>Switch between demo explorer profiles to test multi-user joining and member limits.</p>
+      </div>
+      <div class="persona-options">
+        <button type="button" class="persona-opt-btn" data-id="user_aarav" data-name="Aarav Sharma">
+          <strong>Aarav Sharma</strong>
+          <span>Delhi • Solo Hiker</span>
+        </button>
+        <button type="button" class="persona-opt-btn" data-id="user_priya" data-name="Priya Sharma">
+          <strong>Priya Sharma</strong>
+          <span>Mumbai • Culture Explorer</span>
+        </button>
+        <button type="button" class="persona-opt-btn" data-id="user_rohan" data-name="Rohan Sen">
+          <strong>Rohan Sen</strong>
+          <span>Bengaluru • Photographer</span>
+        </button>
+        <button type="button" class="persona-opt-btn" data-id="user_ananya" data-name="Ananya Roy">
+          <strong>Ananya Roy</strong>
+          <span>Kolkata • Backpacker</span>
+        </button>
+      </div>
+      <div class="custom-persona-wrap">
+        <label for="customUserName">Or enter custom explorer name:</label>
+        <div class="custom-name-row">
+          <input type="text" id="customUserName" placeholder="Enter any name..." maxlength="30">
+          <button type="button" id="saveCustomUserBtn" class="primary">Use</button>
+        </div>
+      </div>
+      <div class="persona-modal-actions">
+        <button type="button" id="closePersonaModalBtn" class="secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Unveil &copy; 2026 — Connecting solo travellers into authentic local crews.</p>
+      <div class="footer-links">
+        <a href="index.html">Discover</a>
+        <a href="crew.html">Crews</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Crew Javascript -->
+  <script src="crew.js"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ const db = require("./database");
 const connectMongoDB = require("./mongo");
 const gemRoutes = require("./routes/gem.routes");
 const jsonRoutes = require("./routes/json.routes");
+const crewRoutes = require("./routes/crewRoutes");
 
 const app = express();
 const PORT = 3000;
@@ -16,6 +17,8 @@ app.use(express.json());
 app.use("/api/gems", gemRoutes);
 
 app.use("/api/json-gems", jsonRoutes);
+
+app.use("/api/crews", crewRoutes);
 
 app.use(express.static(__dirname));
 // Test route
