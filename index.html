@@ -810,13 +810,34 @@
 
 
       <section class="tab-panel profile-panel">
-        <div class="section-card full-profile"><img id="profileMainAvatar" class="profile-large-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=200&h=200&fit=crop&crop=face" alt="Priya Sharma"><div><h2 id="profileName">Priya Sharma</h2><div class="muted" id="profileLocation">⌖ Mumbai, Maharashtra &nbsp; • &nbsp; ◷ Joined March 2023</div><p id="profileBio">Heritage enthusiast and street food explorer uncovering Mumbai's hidden treasures. From secret temples to authentic local eateries - I know where the real magic happens!</p>
-         <h3 class="subheading">Activity Overview</h3><div class="large-stats"><span><strong>28</strong> Gems</span><span><strong>2,156</strong> Likes</span><span><strong>487</strong> Followers</span><span><strong>203</strong> Following</span><span><strong>6</strong> Guides</span></div></div><div class="profile-large-actions">
-    <button type="button" class="secondary js-open-modal" data-modal="edit-profile-modal" id="editProfileBtn">Edit Profile</button>
-    <button type="button" class="secondary">↗ Share</button>
-    <button type="button" class="secondary" id="logoutBtn">↪ Logout</button>
-</div>
-</div><div class="gold-divider"></div><h3 class="subheading">Recent Gems</h3><div class="mini-gems"><div class="mini-gem"><img src="https://images.unsplash.com/photo-1710845426692-b3f8ddac5ad4?w=600&h=400&fit=crop" alt="Cafe"><h4>Hidden Heritage Café in Bandra</h4><span>♥ 127 · 23 comments</span></div><div class="mini-gem"><img src="https://images.unsplash.com/photo-1676297513179-c56c31b3c67e?w=600&h=400&fit=crop" alt="Marine Drive"><h4>Secret Sunrise Spot at Marine Drive</h4><span>♥ 89 · 15 comments</span></div></div></div>
+        <div class="section-card full-profile">
+          <img id="profileMainAvatar" class="profile-large-avatar" src="https://images.unsplash.com/photo-1672075270227-ddf5cb181a79?w=200&h=200&fit=crop&crop=face" alt="Priya Sharma">
+          <div>
+            <h2 id="profileName">Priya Sharma</h2>
+            <div class="muted" id="profileLocation">⌖ Mumbai, Maharashtra &nbsp; • &nbsp; ◷ Joined March 2023</div>
+            <p id="profileBio">Heritage enthusiast and street food explorer uncovering Mumbai's hidden treasures. From secret temples to authentic local eateries - I know where the real magic happens!</p>
+            <h3 class="subheading">Activity Overview</h3>
+            <div class="large-stats"><span><strong>28</strong> Gems</span><span><strong>2,156</strong> Likes</span><span><strong>487</strong> Followers</span><span><strong>203</strong> Following</span><span><strong>6</strong> Guides</span></div>
+          </div>
+          <div class="profile-large-actions">
+            <button type="button" class="secondary js-open-modal" data-modal="edit-profile-modal" id="editProfileBtn">Edit Profile</button>
+            <button type="button" class="secondary">↗ Share</button>
+            <button type="button" class="secondary" id="logoutBtn">↪ Logout</button>
+          </div>
+        </div>
+        <div class="gold-divider"></div>
+        <section class="saved-gems-section" aria-labelledby="saved-gems-title">
+          <div class="saved-gems-heading">
+            <h3 id="saved-gems-title" class="subheading">Saved Gems</h3>
+            <span id="savedGemCount" class="muted small" aria-live="polite">0 saved</span>
+          </div>
+          <div id="savedGemsList" class="saved-gems-grid"></div>
+        </section>
+        <h3 class="subheading">Recent Gems</h3>
+        <div class="mini-gems">
+          <div class="mini-gem"><img src="https://images.unsplash.com/photo-1710845426692-b3f8ddac5ad4?w=600&h=400&fit=crop" alt="Cafe"><h4>Hidden Heritage Café in Bandra</h4><span>♥ 127 · 23 comments</span></div>
+          <div class="mini-gem"><img src="https://images.unsplash.com/photo-1676297513179-c56c31b3c67e?w=600&h=400&fit=crop" alt="Marine Drive"><h4>Secret Sunrise Spot at Marine Drive</h4><span>♥ 89 · 15 comments</span></div>
+        </div>
       </section>
 
       <section class="tab-panel leaderboard-panel">
@@ -836,7 +857,7 @@
 
       <div class="explore-search">
         <span>🔎</span>
-        <input type="text" placeholder="Search gems...">
+        <input id="explore-search" type="search" aria-label="Search hidden gems" placeholder="Search gems...">
       </div>
     </div>
 
@@ -863,7 +884,7 @@
         <span class="section-label">CURATED FOR YOU</span>
         <h3>Featured Discoveries</h3>
       </div>
-      <span class="explore-count">6 discoveries</span>
+      <span class="explore-count" aria-live="polite">6 discoveries</span>
     </div>
 
     <div class="explore-grid">
@@ -967,11 +988,22 @@
 
         </div>
 
+        <p id="map-setup-notice" class="map-setup-notice" hidden>
+            Map tiles need a local web preview. Run <code>npm run preview</code> in the project folder and open <a href="http://localhost:8000/">http://localhost:8000/</a>.
+        </p>
+
+        <div class="map-location-tools">
+            <button id="locate-user" class="secondary" type="button" aria-pressed="false">📍 Show my live location</button>
+            <p id="location-status" aria-live="polite">Use your location to see which gem is closest.</p>
+            <p id="nearest-gem" class="nearest-gem-note" aria-live="polite" hidden></p>
+        </div>
+
         <div id="unveil-map"></div>
 
   </div>
 
 </section>
+    </section>
   </div>
 
 </main>
@@ -1438,29 +1470,35 @@
    UNVEIL INTERACTIVE MAP
 ================================= */
 
-const unveilMap = L.map('unveil-map').setView([22.5, 78.9], 5);
+window.unveilMap = L.map('unveil-map').setView([22.5, 78.9], 5);
+const unveilMap = window.unveilMap;
 
 const unveilTiles = L.tileLayer(
 
-    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
 
     {
-
-        subdomains: ['a', 'b', 'c'],
-
         maxZoom: 19,
 
         attribution: '&copy; OpenStreetMap contributors'
 
     }
 
-).addTo(unveilMap);
+);
+const mapSetupNotice = document.getElementById('map-setup-notice');
+const canLoadMapTiles = window.location.protocol !== 'file:';
+if (canLoadMapTiles) {
+    unveilTiles.addTo(unveilMap);
+} else if (mapSetupNotice) {
+    mapSetupNotice.hidden = false;
+}
 // Fix map size when Explore page becomes visible
 setTimeout(() => {
     unveilMap.invalidateSize();
 }, 300);
 
-const unveilMarkers = [];
+window.unveilMarkers = [];
+const unveilMarkers = window.unveilMarkers;
 const unveilGems = [
     {
         name: "Hidden Heritage Haveli",
@@ -1545,7 +1583,7 @@ if (exploreTab) {
 
                 unveilMap.invalidateSize(true);
 
-                unveilTiles.redraw();
+                if (unveilMap.hasLayer(unveilTiles)) unveilTiles.redraw();
 
                 unveilMap.fitBounds(unveilGroup.getBounds(), {
                     padding: [40, 40]
@@ -1747,6 +1785,7 @@ if (exploreTab) {
   loadProfile();
 })();
 </script>
+<script src="explore.js" defer></script>
 
 </body>
 </html>
